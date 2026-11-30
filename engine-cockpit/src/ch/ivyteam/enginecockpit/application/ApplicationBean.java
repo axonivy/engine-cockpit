@@ -28,6 +28,7 @@ import ch.ivyteam.ivy.application.app.link.AppLink;
 import ch.ivyteam.ivy.application.app.state.ActivityState;
 import ch.ivyteam.ivy.application.app.state.CasesCounter;
 import ch.ivyteam.ivy.application.app.state.ReleaseState;
+import ch.ivyteam.ivy.application.project.Project;
 import ch.ivyteam.ivy.configuration.restricted.ConfigValueFormat;
 import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.security.ISecurityContext;
@@ -252,7 +253,8 @@ public class ApplicationBean implements Serializable {
       var libs = new LinkedList<String>();
       libs.add("");
       app.projects().all()
-          .map(project -> project.mavenCoordinates().id())
+          .map(Project::mavenCoordinates)
+          .map(mvn -> mvn.groupId() + ":" + mvn.artifactId())
           .distinct()
           .forEach(libs::add);
       return libs;

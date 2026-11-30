@@ -89,7 +89,7 @@ public class ApplicationVersionBean implements Serializable {
     return new ProjectRow(
         project.name(),
         new ProjectStateDto(project.state()),
-        mavenCoordinates.id(),
+        mavenCoordinates.groupId() + ":" + mavenCoordinates.artifactId(),
         mavenCoordinates.version(),
         DateUtil.formatDate(project.getLastChangeDate()),
         ProjectBean.getLink(contextName, appName, appVersion, project.name()));
