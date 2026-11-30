@@ -134,7 +134,7 @@ public class ProjectBean implements Serializable {
     private final Project project;
     private final MavenCoordinates mavenCoordinates;
     private final String lastChanged;
-    private final ProjectStateDto state; 
+    private final ProjectStateDto state;
 
     public ProjectDto(Project project) {
       lastChanged = DateUtil.formatDate(project.getLastChangeDate());
@@ -164,7 +164,7 @@ public class ProjectBean implements Serializable {
     }
 
     public String getMavenId() {
-      return mavenCoordinates.id();
+      return mavenCoordinates.groupId() + ":" + mavenCoordinates.artifactId();
     }
 
     public int getProjectVersion() {
