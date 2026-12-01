@@ -84,15 +84,15 @@ class WebTestLogging {
         .find(By.className("state-badge")).getText();
     var levelMenu = root.find(By.className("ui-selectonemenu"));
 
-    PrimeUi.selectOne(By.id(levelMenu.getAttribute("id"))).selectItemByLabel("TRACE");
+    PrimeUi.selectOne(By.id(levelMenu.getAttribute("id"))).selectItemByLabel("INFO");
     root.findAll(By.tagName("button"))
         .findBy(attribute("title", "Set level")).click();
 
     $(By.className("ui-growl-message")).shouldHave(text("Logger level changed"),
-        text("Logger 'root' now uses level 'TRACE'."));
+        text("Logger 'root' now uses level 'INFO'."));
     var changedEffectiveLevel = rootLoggerRow().find(By.xpath("./td[3]"))
         .find(By.className("state-badge"));
-    changedEffectiveLevel.shouldHave(text("TRACE"), cssClass("state-log-trace"));
+    changedEffectiveLevel.shouldHave(text("INFO"), cssClass("state-log-info"));
 
     rootLoggerRow().findAll(By.tagName("button"))
         .findBy(attribute("title", "Reset runtime level")).click();
