@@ -7,7 +7,7 @@ def buildIntegrationOnLinux(def mvnArgs = '') {
     def dbName = "db-" + random
     try {
       sh "docker network create ${networkName}"
-      docker.build('mysql', '-f build/Dockerfile.mysql .').withRun("--name ${dbName} --network ${networkName}") {
+      docker.build('postgres', '-f build/Dockerfile.postgres .').withRun("--name ${dbName} --network ${networkName}") {
         docker.build('selenium', '-f build/Dockerfile.selenium .').withRun("--shm-size=2g --name ${seleniumName} --network ${networkName} --hostname=ivy") {
           docker.build('maven', '-f build/Dockerfile.maven .').inside("--name ${ivyName} --network ${networkName}") {
             def mvnBuildArgs = "-Dwdm.gitHubTokenName=ivy-team " +
