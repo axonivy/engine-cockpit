@@ -250,7 +250,30 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
       clientBuilder.property(property.key(), expression.rawValue());
     }
 
-    restClients.set(clientBuilder.toRestClient());
+    var clientToSave = clientBuilder.toRestClient();
+    if (hasConfigurationChanges(originalClient, clientToSave)) {
+      restClients.set(clientToSave);
+    }
+  }
+
+  private boolean hasConfigurationChanges(RestClient originalClient, RestClient updatedClient) {
+    if (!Objects.equals(originalClient.uri(), updatedClient.uri())
+        || !Objects.equals(originalClient.name(), updatedClient.name())
+        || !originalClient.features().stream().map(feature -> feature.clazz()).toList()
+            .equals(updatedClient.features().stream().map(feature -> feature.clazz()).toList())) {
+      return true;
+    }
+
+    var originalProperties = new HashMap<String, String>();
+    for (var property : originalClient.properties()) {
+      var value = findDynamicVariable(property.key())
+          .map(DynamicVariable::rawValue)
+          .orElse(property.value());
+      originalProperties.put(property.key(), value);
+    }
+    var updatedProperties = new HashMap<String, String>();
+    updatedClient.properties().forEach(property -> updatedProperties.put(property.key(), property.value()));
+    return !originalProperties.equals(updatedProperties);
   }
 
   private Optional<DynamicVariable> findDynamicVariable(String propertyName) {
@@ -271,7 +294,8 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
     return Optional.of(new DynamicVariable(matcher.group(1), rawValue));
   }
 
-  private record DynamicVariable(String name, String rawValue) {}
+  private record DynamicVariable(String name, String rawValue) {
+  }
 
   @Override
   public Property getProperty() {
