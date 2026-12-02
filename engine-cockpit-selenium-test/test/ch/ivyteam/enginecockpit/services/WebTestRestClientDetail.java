@@ -3,6 +3,7 @@ package ch.ivyteam.enginecockpit.services;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.assertCurrentUrlContains;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
 import static com.codeborne.selenide.CollectionCondition.size;
+import static com.codeborne.selenide.Condition.cssClass;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.exactValue;
 import static com.codeborne.selenide.Condition.text;
@@ -124,6 +125,29 @@ class WebTestRestClientDetail {
     var editor = new PropertyEditor("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable");
     editor.editProperty("username", "editValue");
     editor.editProperty("username", "admin");
+  }
+
+  @Test
+  void editDynamicVariableProperty() {
+    Navigation.toRestClientDetail("second-rest");
+    var editor = new PropertyEditor("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable");
+    var updatedValue = "dynamic-variable-override";
+    editor.editProperty("appKey", updatedValue);
+
+    Navigation.toVariables();
+    Tab.APP.switchToDefault();
+    var appTab = "apps:applicationTabView:" + Tab.APP.getSelectedTabIndex() + ":";
+    var variableTable = new Table(By.id(appTab + "config:form:configTable"), "span");
+    variableTable.row("password").shouldNotHave(cssClass("default-value"));
+    variableTable.clickButtonForEntry("password", "tasksButton");
+    variableTable.buttonMenuForEntryShouldBeVisible("password", "activityMenu");
+    variableTable.clickButtonForEntry("password", "resetConfigBtn");
+    $(By.id(appTab + "config:resetConfigConfirmForm:resetConfigConfirmYesBtn")).click();
+    $("#msgs_container").shouldHave(text("password"), text("reset"));
+
+    Navigation.toRestClientDetail("second-rest");
+    var propertyTable = new Table(By.id("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable"));
+    propertyTable.row("appKey").shouldNotHave(text(updatedValue));
   }
 
   @Test
