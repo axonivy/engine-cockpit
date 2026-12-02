@@ -41,7 +41,7 @@ public class WebTestSystemDb {
   private static final String SYS_DB = System.getProperty("db.host",
       "db host not set via ${db.host} system property");
   private static final String SYS_DB_PW = "1234";
-  private static final String SYS_DB_USER = "root";
+  private static final String SYS_DB_USER = "postgres";
   private static final String CONNECTION_BUTTON = "#systemDb\\:systemDbForm\\:checkConnectionButton";
   private static final String CONNECTION_PANEL = "#systemDb\\:systemDbForm\\:connectionPanel";
   private static final String TEST_DB_NAME = "temp";
@@ -140,7 +140,7 @@ public class WebTestSystemDb {
   }
 
   public static void assertSystemDbCreationDialog() {
-    insertDbConnection("MySQL", "mySQL", SYS_DB, TEST_DB_NAME, SYS_DB_USER, SYS_DB_PW);
+    insertDbConnection("PostgreSQL", "PostgreSQL", SYS_DB, TEST_DB_NAME, SYS_DB_USER, SYS_DB_PW);
     $(CONNECTION_BUTTON).click();
     $(CONNECTION_PANEL).shouldBe(text("Missing Database/Schema"), Duration.ofSeconds(10));
     $("#systemDb\\:systemDbForm\\:createDatabaseButton").shouldBe(enabled);
@@ -165,12 +165,12 @@ public class WebTestSystemDb {
   }
 
   public static void assertConnectionResults() {
-    insertDbConnection("MySQL", "mySQL", "db2", TEST_DB_NAME, SYS_DB_USER, SYS_DB_PW);
+    insertDbConnection("PostgreSQL", "PostgreSQL", "db2", TEST_DB_NAME, SYS_DB_USER, SYS_DB_PW);
     $(CONNECTION_BUTTON).click();
     $(CONNECTION_PANEL).shouldBe(text("Incorrect host or port"));
 
     Selenide.refresh();
-    insertDbConnection("MySQL", "mySQL", SYS_DB, TEST_DB_NAME, SYS_DB_USER, SYS_DB_PW);
+    insertDbConnection("PostgreSQL", "PostgreSQL", SYS_DB, TEST_DB_NAME, SYS_DB_USER, SYS_DB_PW);
     SelectBooleanCheckbox defaultPort = PrimeUi.selectBooleanCheckbox(
         By.cssSelector(".sysdb-dynamic-form-port-default-checkbox"));
     defaultPort.removeChecked();
@@ -179,15 +179,15 @@ public class WebTestSystemDb {
     $(".sysdb-dynamic-form-port input").sendKeys("1");
     waitUntilAjaxIsFinished();
     $(CONNECTION_BUTTON).click();
-    $(CONNECTION_PANEL).shouldBe(text("Incorrect host or port"));
+    $(CONNECTION_PANEL).shouldBe(text("Connection failed"));
 
     Selenide.refresh();
-    insertDbConnection("MySQL", "mySQL", SYS_DB, TEST_DB_NAME, "root2", SYS_DB_PW);
+    insertDbConnection("PostgreSQL", "PostgreSQL", SYS_DB, TEST_DB_NAME, "root2", SYS_DB_PW);
     $(CONNECTION_BUTTON).click();
     $(CONNECTION_PANEL).shouldBe(text("Incorrect username or password"));
 
     Selenide.refresh();
-    insertDbConnection("MySQL", "mySQL", SYS_DB, TEST_DB_NAME, SYS_DB_USER, "12345");
+    insertDbConnection("PostgreSQL", "PostgreSQL", SYS_DB, TEST_DB_NAME, SYS_DB_USER, "12345");
     $(CONNECTION_BUTTON).click();
     $(CONNECTION_PANEL).shouldBe(text("Incorrect username or password"));
   }
@@ -271,6 +271,12 @@ public class WebTestSystemDb {
     assertThat(dbDriver.getSelectedItem()).isEqualTo("mySQL");
     $(".sysdb-dynamic-form-host").shouldBe(exactValue("localhost"));
     $(".sysdb-dynamic-form-port input").shouldBe(exactValue("3306"));
+
+    dbType.selectItemByLabel("PostgreSQL");
+    assertThat(dbType.getSelectedItem()).isEqualTo("PostgreSQL");
+    assertThat(dbDriver.getSelectedItem()).isEqualTo("PostgreSQL");
+    $(".sysdb-dynamic-form-host").shouldBe(exactValue("localhost"));
+    $(".sysdb-dynamic-form-port input").shouldBe(exactValue("5432"));
 
     dbType.selectItemByLabel("Hypersonic SQL Db");
     assertThat(dbType.getSelectedItem()).isEqualTo("Hypersonic SQL Db");

@@ -14,13 +14,16 @@ public class DatabaseCreator {
   private static DatabaseConnectionConfiguration getDbConfig(String dbName) {
     var dbHost = System.getProperty("db.host", "db host not set via system property db.host");
     return new DatabaseConnectionConfiguration(
-        "jdbc:mysql://" + dbHost + ":3306/" + dbName,
-        "com.mysql.cj.jdbc.Driver", "root", "1234");
+        "jdbc:postgresql://" + dbHost + ":5432/" + dbName,
+        "org.postgresql.Driver", "postgres", "1234");
   }
 
   private static void deleteDb() {
-    try (var connection = DatabaseUtil.openConnection(getDbConfig("temp"))) {
+    // PostgreSQL cannot drop the database that the current connection is using.
+    try (var connection = DatabaseUtil.openConnection(getDbConfig("postgres"))) {
       try (var stmt = connection.createStatement()) {
+        stmt.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+            + "WHERE datname = 'temp' AND pid <> pg_backend_pid()");
         stmt.execute("DROP DATABASE temp");
       }
     } catch (SQLException _) {}

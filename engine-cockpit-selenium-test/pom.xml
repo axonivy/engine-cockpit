@@ -153,7 +153,7 @@
                 <configuration>
                   <additionalVmArgs>
                     <additionalVmArg>-Ddb.host=${db.host}</additionalVmArg>
-                    <additionalVmArg>-Divy.Applications.test.Databases.realdb.Url=jdbc:mysql://${db.host}:3306/test</additionalVmArg>
+                    <additionalVmArg>-Divy.Applications.test.Databases.realdb.Url=jdbc:postgresql://${db.host}:5432/test</additionalVmArg>
                     <additionalVmArg>-Dch.ivyteam.ivy.health.check.startup.delay=0</additionalVmArg>
                     <additionalVmArg>-Divy.HealthCheck.Checks.SystemMemoryCheck.Enabled=false</additionalVmArg>
                   </additionalVmArgs>
