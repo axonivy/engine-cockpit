@@ -86,6 +86,16 @@ class TestUiStateClient {
     assertThat(uiStateClient.uri()).isEqualTo("https://url.com");
   }
 
+  @Test
+  void modifyRestDto_emptyUsername_doesNotAddProperty() {
+    var restClient = RestClient.create("").toRestClient();
+    var client = new UiStateClient(restClient);
+    var dto = new RestClientDto(restClient);
+    client.setUiState(dto);
+
+    assertThat(client.toClient().properties()).isEmpty();
+  }
+
   private String getPropertyValueTime(RestClient client, String key) {
     return client.properties().stream()
         .filter(p -> p.key().equals(key))

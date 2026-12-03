@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://json-schema.axonivy.com/14.0/config/rest-clients.json
 RestClients:
   test-rest:
-    Name: test-rest
     Url: http://test-webservices.ivyteam.io:8090/api/v3
     Features:
       - ch.ivyteam.ivy.rest.client.mapper.JsonFeature
@@ -14,7 +13,6 @@ RestClients:
       PATH.host: test-webservices.ivyteam.io
       PATH.port: '91'
   second-rest:
-    Name: second-rest
     Url: http://localhost/second
     Features:
       - ch.ivyteam.ivy.rest.client.mapper.JsonFeature
@@ -23,7 +21,6 @@ RestClients:
       JSON.Deserialization.FAIL_ON_UNKNOWN_PROPERTIES: 'false'
       appKey: ${ivy.var.password}
   engine-rest:
-    Name: engine-rest
     Url: '{ivy.app.baseurl}/api'
     Features:
       - ch.ivyteam.ivy.rest.client.mapper.JsonFeature
