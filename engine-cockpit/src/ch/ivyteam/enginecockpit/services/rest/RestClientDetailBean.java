@@ -5,10 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import ch.ivyteam.enginecockpit.commons.Feature;
 import ch.ivyteam.enginecockpit.commons.Property;
@@ -19,10 +16,10 @@ import ch.ivyteam.enginecockpit.services.FeatureEditor;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestResult;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestWrapper;
 import ch.ivyteam.enginecockpit.services.model.RestClientDto;
+import ch.ivyteam.enginecockpit.services.rest.VariableProperties.VariableProperty;
 import ch.ivyteam.enginecockpit.util.UrlUtil;
 import ch.ivyteam.ivy.application.app.Application;
 import ch.ivyteam.ivy.application.app.ApplicationRepository;
-import ch.ivyteam.ivy.configuration.restricted.ConfigKey;
 import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.rest.client.RestClient;
 import ch.ivyteam.ivy.rest.client.RestClient.Builder;
@@ -37,8 +34,6 @@ import jakarta.inject.Named;
 @Named
 @ViewScoped
 public class RestClientDetailBean extends DetailView implements FeatureEditor, Serializable {
-
-  private static final Pattern DYNAMIC_VARIABLE_EXPRESSION = Pattern.compile("\\$\\{ivy\\.var\\.([^{}]+)}");
 
   private RestClientDto restClient;
   private String restClientKey;
@@ -238,14 +233,15 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
         continue;
       }
 
-      var dynamicVariable = findDynamicVariable(originalProperty.get().key());
+      var dynamicVariable = new VariableProperties(app.config(), restClientKey)
+          .findDynamicVariable(originalProperty.get().key());
       if (dynamicVariable.isEmpty()) {
         continue;
       }
 
       var expression = dynamicVariable.get();
       if (!Objects.equals(property.value(), originalProperty.get().value())) {
-        variables.set(expression.name(), property.value());
+        variables.set(expression.varName(), property.value());
       }
       clientBuilder.property(property.key(), expression.rawValue());
     }
@@ -266,35 +262,16 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
 
     var originalProperties = new HashMap<String, String>();
     for (var property : originalClient.properties()) {
-      var value = findDynamicVariable(property.key())
-          .map(DynamicVariable::rawValue)
+      var value = new VariableProperties(app
+          .config(),
+          restClientKey).findDynamicVariable(property.key())
+          .map(VariableProperty::rawValue)
           .orElse(property.value());
       originalProperties.put(property.key(), value);
     }
     var updatedProperties = new HashMap<String, String>();
     updatedClient.properties().forEach(property -> updatedProperties.put(property.key(), property.value()));
     return !originalProperties.equals(updatedProperties);
-  }
-
-  private Optional<DynamicVariable> findDynamicVariable(String propertyName) {
-    var key = ConfigKey.create("RestClients")
-        .append(restClientKey)
-        .append("Properties")
-        .append(propertyName);
-    var configProperty = app.config().getProperty(key);
-    if (configProperty.isEmpty()) {
-      return Optional.empty();
-    }
-
-    var rawValue = configProperty.get().raw();
-    Matcher matcher = DYNAMIC_VARIABLE_EXPRESSION.matcher(rawValue);
-    if (!matcher.matches()) {
-      return Optional.empty();
-    }
-    return Optional.of(new DynamicVariable(matcher.group(1), rawValue));
-  }
-
-  private record DynamicVariable(String name, String rawValue) {
   }
 
   @Override
