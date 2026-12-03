@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
@@ -23,6 +24,7 @@ import ch.ivyteam.ivy.application.app.ApplicationRepository;
 import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.rest.client.RestClient;
 import ch.ivyteam.ivy.rest.client.RestClient.Builder;
+import ch.ivyteam.ivy.rest.client.RestClientProperty;
 import ch.ivyteam.ivy.rest.client.RestClients;
 import ch.ivyteam.ivy.rest.client.internal.RestClientExecutionManager;
 import ch.ivyteam.ivy.variables.application.ApplicationVariables;
@@ -136,7 +138,15 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
   @Override
   public void saveProperty(boolean isNewProperty) {
     if (!isNewProperty || !isExistingProperty()) {
-      saveRestClient(restBuilder().property(getProperty().getName(), getProperty().getValue()));
+      var edit = getProperty();
+      var variable = new VariableProperties(app.config(), restClientKey)
+          .findDynamicVariable(edit.getName())
+          .map(VariableProperty::varName);
+      if (variable.isPresent()) {
+        ApplicationVariables.of(app).set(variable.get(), edit.getValue());
+      } else {
+        saveRestClient(restBuilder().property(edit.getName(), edit.getValue()));
+      }
     }
     loadRestClient();
   }
@@ -221,33 +231,18 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
 
   private void saveRestClient(Builder builder) {
     var client = builder.toRestClient();
-    var originalClient = findRestClient();
+
     var clientBuilder = client.toBuilder();
-    var variables = ApplicationVariables.of(app);
-
+    var dynamicVariables = new VariableProperties(app.config(), restClientKey);
     for (var property : client.properties()) {
-      var originalProperty = originalClient.properties().stream()
-          .filter(existing -> existing.key().equalsIgnoreCase(property.key()))
-          .findFirst();
-      if (originalProperty.isEmpty()) {
-        continue;
-      }
-
-      var dynamicVariable = new VariableProperties(app.config(), restClientKey)
-          .findDynamicVariable(originalProperty.get().key());
-      if (dynamicVariable.isEmpty()) {
-        continue;
-      }
-
-      var expression = dynamicVariable.get();
-      if (!Objects.equals(property.value(), originalProperty.get().value())) {
-        variables.set(expression.varName(), property.value());
-      }
-      clientBuilder.property(property.key(), expression.rawValue());
+      var value = dynamicVariables.findDynamicVariable(property.key())
+          .map(VariableProperty::rawValue)
+          .orElse(property.value());
+      clientBuilder.property(property.key(), value);
     }
 
     var clientToSave = clientBuilder.toRestClient();
-    if (hasConfigurationChanges(originalClient, clientToSave)) {
+    if (hasConfigurationChanges(findRestClient(), clientToSave)) {
       restClients.set(clientToSave);
     }
   }
@@ -260,18 +255,24 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
       return true;
     }
 
-    var originalProperties = new HashMap<String, String>();
-    for (var property : originalClient.properties()) {
-      var value = new VariableProperties(app
-          .config(),
-          restClientKey).findDynamicVariable(property.key())
-          .map(VariableProperty::rawValue)
-          .orElse(property.value());
-      originalProperties.put(property.key(), value);
-    }
+    var originalProperties = propertiesUnresolved(originalClient.properties());
     var updatedProperties = new HashMap<String, String>();
     updatedClient.properties().forEach(property -> updatedProperties.put(property.key(), property.value()));
     return !originalProperties.equals(updatedProperties);
+  }
+
+  private Map<String, String> propertiesUnresolved(List<RestClientProperty> clientProps) {
+    var originalProperties = new HashMap<String, String>();
+    if (!clientProps.isEmpty()) {
+      VariableProperties props = new VariableProperties(app.config(), restClientKey);
+      for (var property : clientProps) {
+        var value = props.findDynamicVariable(property.key())
+            .map(VariableProperty::rawValue)
+            .orElse(property.value());
+        originalProperties.put(property.key(), value);
+      }
+    }
+    return originalProperties;
   }
 
   @Override
