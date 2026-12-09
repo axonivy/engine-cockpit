@@ -15,7 +15,8 @@
         <label for="appDir">#{ivy.cm.co('/setupStorage/AppDirectory')}</label>
         <h:panelGroup id="appDirHelp" styleClass="label-help-icon">
           <i class="ti ti-help-circle"></i>
-          <p:tooltip for="@parent" value="#{storageBean.appDirHelp}" escape="false" position="right" /> <!-- contains no user input, contains html -->
+          <!-- disable validator next-line: escape-validator -contains no user input, contains html -->
+          <p:tooltip for="@parent" value="#{storageBean.appDirHelp}" escape="false" position="right" />
         </h:panelGroup>
       </h:panelGroup>
       <p:inputText id="appDir" value="#{storageBean.appDir}" />
@@ -24,7 +25,8 @@
         <label for="dataDir">#{ivy.cm.co('/setupStorage/DataDirectory')}</label>
         <h:panelGroup id="dataDirHelp" styleClass="label-help-icon">
           <i class="ti ti-help-circle"></i>
-          <p:tooltip for="@parent" value="#{storageBean.dataDirHelp}" escape="false" position="right" /> <!-- contains no user input, contains html -->
+          <!-- disable validator next-line: escape-validator - contains no user input, contains html -->
+          <p:tooltip for="@parent" value="#{storageBean.dataDirHelp}" escape="false" position="right" />
         </h:panelGroup>
       </h:panelGroup>
       <p:inputText id="dataDir" value="#{storageBean.dataDir}" />
