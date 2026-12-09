@@ -3,28 +3,40 @@
   xmlns:c="http://xmlns.jcp.org/jsp/jstl/core" xmlns:ic="http://ivyteam.ch/jsf/component"
   xmlns:p="http://primefaces.org/ui" xmlns:pe="http://primefaces.org/ui/extensions">
 
-<div class="card">
-  <div class="card-header">
-    <div class="card-title flex align-items-center">
-      <i class="pr-3 si si-tools-wench"></i>
-      <h6 class="m-0">Axon Ivy</h6>
+<h:form id="axonivyForm" styleClass="dashboard-card-form">
+  <p:growl id="updateCheckMessages" showDetail="true" />
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title flex align-items-center">
+        <i class="pr-3 si si-tools-wench"></i>
+        <h6 class="m-0">Axon Ivy</h6>
+        <p:commandButton id="checkForUpdates" action="#{advisorBean.checkForUpdates}" update="@form" process="@this"
+          title="Check for updates" icon="si si-synchronize-arrow-clock"
+          styleClass="flex-shrink-0 ml-auto ui-button-secondary rounded-button" />
+      </div>
     </div>
-  </div>
-  <p:panelGrid columns="2" layout="flex" columnClasses="col-12 md:col-4 lg:col-4, col-12 md:col-8 lg:col-8"
-    styleClass="grey-label-panel">
-    <label>Product</label>
-    <h:outputText value="#{advisorBean.applicationName}" />
-    <label>Version</label>
-    <h:outputText value="#{advisorBean.version}" />
-    <label>Build</label>
-    <h:outputText value="#{advisorBean.buildDate}" />
-    <label>Copyright</label>
-    <h:panelGroup>
-      <h:outputText escape="false" value="#{advisorBean.copyright}" /> <!-- contains no user input, contains html-->
-      <a href='https://www.axonivy.com'>Axon Ivy AG</a>
+    <p:panelGrid columns="2" layout="flex" columnClasses="col-12 md:col-4 lg:col-4, col-12 md:col-8 lg:col-8"
+      styleClass="grey-label-panel">
+      <label>Product</label>
+      <h:outputText value="#{advisorBean.applicationName}" />
+      <label>Version</label>
+      <h:outputText value="#{advisorBean.version}" />
+      <label>Build</label>
+      <h:outputText value="#{advisorBean.buildDate}" />
+      <label>Copyright</label>
+      <h:panelGroup>
+        <h:outputText escape="false" value="#{advisorBean.copyright}" /> <!-- contains no user input, contains html-->
+        <a href='https://www.axonivy.com'>Axon Ivy AG</a>
+      </h:panelGroup>
+      <label>Installation Directory</label>
+      <h:outputText value="#{advisorBean.installationDirectory}" style="word-break: break-all;" />
+    </p:panelGrid>
+    <h:panelGroup layout="block" rendered="#{advisorBean.newUpdateAvailable}">
+      <p:staticMessage severity="info" detail="A newer Axon Ivy version is available." />
+      <p:linkButton href="https://developer.axonivy.com/download" target="_blank" rel="noopener noreferrer"
+        value="Download new version" icon="si si-download-bottom" styleClass="mt-2" />
     </h:panelGroup>
-    <label>Installation Directory</label>
-    <h:outputText value="#{advisorBean.installationDirectory}" style="word-break: break-all;"/>
-  </p:panelGrid>
-</div>
+  </div>
+</h:form>
+
 </html>

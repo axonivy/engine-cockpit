@@ -7,9 +7,12 @@ import java.util.Calendar;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 
+import ch.ivyteam.di.restricted.DiCore;
+import ch.ivyteam.enginecockpit.commons.Message;
 import ch.ivyteam.enginecockpit.util.UrlUtil;
 import ch.ivyteam.ivy.Advisor;
 import ch.ivyteam.ivy.security.ISecurityContextRepository;
+import ch.ivyteam.ivy.update.manager.IUpdateManager;
 
 @ManagedBean
 @SessionScoped
@@ -21,6 +24,26 @@ public class AdvisorBean {
 
   public String getVersion() {
     return Advisor.getAdvisor().getVersion().toString();
+  }
+
+  public boolean isNewUpdateAvailable() {
+    return updateManager().isNewerServiceReleaseAvailable();
+  }
+
+  public void checkForUpdates() {
+    try {
+      var updateManager = updateManager();
+      updateManager.checkForUpdates();
+      if (!isNewUpdateAvailable()) {
+        Message.info().summary("No newer version is available.").show();
+      }
+    } catch (Exception ex) {
+      Message.error().summary("Could not check for updates.").exception(ex).show();
+    }
+  }
+
+  private IUpdateManager updateManager() {
+    return DiCore.getGlobalInjector().getInstance(IUpdateManager.class);
   }
 
   public String getBuildDate() {
