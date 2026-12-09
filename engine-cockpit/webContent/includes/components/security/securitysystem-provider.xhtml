@@ -51,7 +51,8 @@
           <h:panelGroup layout="block" styleClass="flex align-items-center mt-1">  
             <h:outputText value="#{securityProviderBean.cronReadable}" style="opacity: 0.5;"/>
             <h:outputText id="cronHelp" styleClass="ml-1 ti ti-info-circle" style="opacity: 0.5;"/>
-            <p:tooltip for="cronHelp" value="#{securityProviderBean.cronHelp}" position="bottom" escape="false"/> <!-- contains no user input, contains html-->
+            <!-- disable validator next-line: escape-validator - contains no user input, contains html -->
+            <p:tooltip for="cronHelp" value="#{securityProviderBean.cronHelp}" position="bottom" escape="false"/> 
           </h:panelGroup>
         </h:panelGroup>
         <p:messages for="onScheduleTime" id="onScheduleTimeMessage" showDetail="true">

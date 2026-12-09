@@ -23,7 +23,8 @@
     <h:outputText value="#{advisorBean.buildDate}" />
     <label>#{ivy.cm.co('/axonivy/Copyright')}</label>
     <h:panelGroup>
-      <h:outputText escape="false" value="#{advisorBean.copyright}" /> <!-- contains no user input, contains html-->
+      <!-- disable validator next-line: escape-validator - contains no user input, contains html -->
+      <h:outputText escape="false" value="#{advisorBean.copyright}" /> 
       <a href='https://www.axonivy.com'>#{ivy.cm.co('/axonivy/AxonIvyAG')}</a>
     </h:panelGroup>
     <label>#{ivy.cm.co('/axonivy/InstallationDirectory')}</label>
