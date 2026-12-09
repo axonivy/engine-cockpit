@@ -1,5 +1,7 @@
 package ch.ivyteam.enginecockpit.commons;
 
+import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
@@ -7,8 +9,11 @@ import ch.ivyteam.ivy.application.config.Meta;
 import ch.ivyteam.ivy.configuration.restricted.ConfigValueFormat;
 
 public class Property {
+  private static final Pattern IVY_VARIABLE = Pattern.compile("\\$\\{ivy\\.var\\.([^{}]+)}");
+
   private String name;
   private String value;
+  private String variableName;
   private boolean sensitive;
   private boolean isDefault;
 
@@ -29,6 +34,15 @@ public class Property {
     this.value = value;
     this.isDefault = isDefault;
     this.sensitive = meta != null ? meta.format() == ConfigValueFormat.PASSWORD : false;
+    if (meta != null) {
+      var unresolvedValue = meta.unresolvedValue();
+      if (unresolvedValue != null) {
+        var matcher = IVY_VARIABLE.matcher(unresolvedValue);
+        if (matcher.matches()) {
+          variableName = matcher.group(1);
+        }
+      }
+    }
   }
 
   public String getName() {
@@ -57,6 +71,10 @@ public class Property {
 
   public boolean isDefault() {
     return isDefault;
+  }
+
+  public String getVariableName() {
+    return variableName;
   }
 
   @Override

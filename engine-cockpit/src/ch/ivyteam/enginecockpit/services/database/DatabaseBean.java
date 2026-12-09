@@ -20,6 +20,7 @@ import ch.ivyteam.enginecockpit.services.database.DatabaseDto.ExecStatement;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestResult;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestResult.TestResult;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestWrapper;
+import ch.ivyteam.enginecockpit.services.VariablePropertyUpdater;
 import ch.ivyteam.enginecockpit.system.SystemDatabaseBean;
 import ch.ivyteam.enginecockpit.util.UrlUtil;
 import ch.ivyteam.ivy.application.app.Application;
@@ -95,7 +96,7 @@ public class DatabaseBean extends DetailView implements Serializable {
       return;
     }
 
-    database = new DatabaseDto(db);
+    database = new DatabaseDto(db, app);
     var externalDb = IExternalDatabaseManager.instance()
         .getExternalDatabaseApplicationContext(app)
         .getExternalDatabase(db.name());
@@ -119,7 +120,10 @@ public class DatabaseBean extends DetailView implements Serializable {
   @Override
   public void saveProperty(boolean isNewProperty) {
     if (!isNewProperty || !isExistingProperty()) {
-      saveDatabase(dbBuilder().property(getProperty().getName(), getProperty().getValue()));
+      var property = getProperty();
+      if (!VariablePropertyUpdater.update(app, property)) {
+        saveDatabase(dbBuilder().property(property.getName(), property.getValue()));
+      }
     }
     reloadExternalDb();
   }
