@@ -37,6 +37,11 @@ axonivy:
   Build: Gebaut am
   Copyright: Copyright
   InstallationDirectory: Installationsverzeichnis
+  NewVersionAvailable: Eine neuere Axon Ivy Version ist verfügbar.
+  DownloadNewVersion: Neue Version herunterladen
+  CheckForUpdates: Auf Updates prüfen
+  NoNewVersionAvailable: Es ist keine neuere Version verfügbar.
+  UpdateCheckFailed: Updates konnten nicht abgerufen werden.
 bean:
   Bean: Bean
   Class: Klasse
