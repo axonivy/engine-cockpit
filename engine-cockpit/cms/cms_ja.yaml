@@ -39,6 +39,11 @@ axonivy:
   Build: ビルド
   Copyright: 著作権
   InstallationDirectory: インストールディレクトリ
+  NewVersionAvailable: Axon Ivy の新しいバージョンが利用可能です。
+  DownloadNewVersion: 新しいバージョンをダウンロード
+  CheckForUpdates: 更新を確認
+  NoNewVersionAvailable: 新しいバージョンはありません。
+  UpdateCheckFailed: 更新を確認できませんでした。
 bean:
   Bean: Bean
   Class: クラス

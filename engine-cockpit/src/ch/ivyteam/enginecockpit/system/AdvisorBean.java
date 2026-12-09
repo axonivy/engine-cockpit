@@ -5,12 +5,15 @@ import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 
-import jakarta.enterprise.context.SessionScoped;
-import jakarta.inject.Named;
-
+import ch.ivyteam.di.restricted.DiCore;
+import ch.ivyteam.enginecockpit.commons.Message;
 import ch.ivyteam.enginecockpit.util.UrlUtil;
 import ch.ivyteam.ivy.Advisor;
+import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.security.ISecurityContextRepository;
+import ch.ivyteam.ivy.update.manager.IUpdateManager;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Named;
 
 @Named
 @SessionScoped
@@ -22,6 +25,26 @@ public class AdvisorBean implements Serializable {
 
   public String getVersion() {
     return Advisor.getAdvisor().getVersion().toString();
+  }
+
+  public boolean isNewUpdateAvailable() {
+    return updateManager().isNewerServiceReleaseAvailable();
+  }
+
+  public void checkForUpdates() {
+    try {
+      var updateManager = updateManager();
+      updateManager.checkForUpdates();
+      if (!isNewUpdateAvailable()) {
+        Message.info().summary(Ivy.cm().co("/axonivy/NoNewVersionAvailable")).show();
+      }
+    } catch (Exception ex) {
+      Message.error().summary(Ivy.cm().co("/axonivy/UpdateCheckFailed")).exception(ex).show();
+    }
+  }
+
+  private IUpdateManager updateManager() {
+    return DiCore.getGlobalInjector().getInstance(IUpdateManager.class);
   }
 
   public String getBuildDate() {

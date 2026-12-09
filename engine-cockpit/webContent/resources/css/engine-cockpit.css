@@ -104,6 +104,10 @@ body .user-avatar > img {
 .layout-dashboard .card {
   height: 100%;
 }
+.layout-dashboard .dashboard-card-form,
+.layout-dashboard .dashboard-card-form > .card {
+  height: 100%;
+}
 .card .card-header .card-title {
   width: 100%; height: 33px;
 }
