@@ -20,9 +20,11 @@ public class RestClientDto implements IService {
   private String url;
   private final String description;
   private final List<Property> properties;
-  private String password;
-  private String username;
   private final List<Feature> features;
+  private String username;
+  private String originalUsername;
+  private boolean usernameChanged;
+  private String password;
   private boolean passwordChanged;
   private final Map<String, Object> connectionProps;
 
@@ -39,6 +41,7 @@ public class RestClientDto implements IService {
         .map(Property::getValue).findFirst().orElse("");
     username = properties.stream().filter(p -> Objects.equals(p.getName(), "username"))
         .map(Property::getValue).findFirst().orElse("");
+    originalUsername = username;
     features = client.features().stream()
         .map(f -> new Feature(f.clazz(), f.isDefault()))
         .collect(Collectors.toList());
@@ -100,6 +103,10 @@ public class RestClientDto implements IService {
     return passwordChanged;
   }
 
+  public boolean usernameChanged() {
+    return usernameChanged;
+  }
+
   public List<Property> getProperties() {
     return properties;
   }
@@ -121,5 +128,6 @@ public class RestClientDto implements IService {
 
   public void setUsername(String username) {
     this.username = username;
+    usernameChanged = !Objects.equals(originalUsername, username);
   }
 }
