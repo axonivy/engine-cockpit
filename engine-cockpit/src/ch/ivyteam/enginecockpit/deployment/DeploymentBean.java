@@ -8,11 +8,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.view.ViewScoped;
-import jakarta.inject.Named;
-
 import org.primefaces.model.file.UploadedFile;
 
 import ch.ivyteam.io.TemporaryDirectory;
@@ -28,6 +23,10 @@ import ch.ivyteam.ivy.deployment.DeploymentRunner;
 import ch.ivyteam.ivy.deployment.log.impl.Log4j2DeploymentLogger;
 import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.security.ISecurityContextRepository;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Named;
 
 @Named
 @ViewScoped
@@ -130,26 +129,24 @@ public class DeploymentBean implements Serializable {
     this.deploymentLogger = new CockpitDeploymentLogger();
     this.showDeployLogs = true;
     this.status.running();
-    var log = DeployLog.of(new Log4j2DeploymentLogger(), deploymentLogger);
 
-    var target = new DeployTarget(securityContextNameFromView, this.appNameFromView, DeployAppVersion.of(appVersionFromView));
+    var log = DeployLog.of(new Log4j2DeploymentLogger(), deploymentLogger);
+    var target = new DeployTarget(securityContextNameFromView, appNameFromView, DeployAppVersion.of(appVersionFromView));
     var options = DeploymentOptions.create()
-        .deployTestUsers(deployOptions.getDeployTestUsers())
+        .testUser(deployOptions.getDeployTestUsers())
         .toOptions();
     var projectDeployable = Deployable.create()
         .target(target)
-        .fileToDeploy(this.uploadedFile)
+        .file(this.uploadedFile)
         .options(options)
         .toDeployable();
-
     try {
-      DeploymentRunner.create().log(log).deploy(projectDeployable);
-      this.status.success();
-    } catch (Exception ex) {
-      this.status.error();
-      deploymentLogger.error("Exception during deployment:\n" + ex.getMessage(), ex);
-      this.file = null;
-      this.uploadedFile = null;
+      var result = DeploymentRunner.create().log(log).deploy(projectDeployable);
+      if (result.success()) {
+        this.status.success();
+      } else {
+        this.status.error();
+      }
     } finally {
       if (this.uploadedFile != null) {
         TemporaryDirectory.deleteOrIgnore(uploadedFile.getParent());
