@@ -54,6 +54,14 @@ public class WebTestDashboard {
   }
 
   @Test
+  void checkForUpdatesShowsNoNewVersionMessage() {
+    $("#axonivyForm\\:checkForUpdates").shouldBe(visible).click();
+    $("#axonivyForm\\:updateCheckMessages_container .ui-growl-message")
+        .shouldBe(visible)
+        .shouldHave(text("No newer version is available."));
+  }
+
+  @Test
   void checkLicenceInfo() {
     $("#tasksButtonLicenceDetail").shouldBe(visible).click();
     $("h2").shouldHave(text("Licence"));
