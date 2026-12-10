@@ -15,6 +15,7 @@ import ch.ivyteam.enginecockpit.services.FeatureEditor;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestResult;
 import ch.ivyteam.enginecockpit.services.model.ConnectionTestWrapper;
 import ch.ivyteam.enginecockpit.services.model.RestClientDto;
+import ch.ivyteam.enginecockpit.services.VariablePropertyUpdater;
 import ch.ivyteam.enginecockpit.util.UrlUtil;
 import ch.ivyteam.ivy.application.app.Application;
 import ch.ivyteam.ivy.application.app.ApplicationRepository;
@@ -133,7 +134,10 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
   @Override
   public void saveProperty(boolean isNewProperty) {
     if (!isNewProperty || !isExistingProperty()) {
-      saveRestClient(restBuilder().property(getProperty().getName(), getProperty().getValue()));
+      var property = getProperty();
+      if (!VariablePropertyUpdater.update(app, property)) {
+        saveRestClient(restBuilder().property(property.getName(), property.getValue()));
+      }
     }
     loadRestClient();
   }

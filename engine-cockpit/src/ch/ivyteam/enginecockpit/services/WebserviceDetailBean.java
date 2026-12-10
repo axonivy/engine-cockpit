@@ -132,7 +132,9 @@ public class WebserviceDetailBean extends DetailView implements FeatureEditor, S
   public void saveProperty(boolean isNewProperty) {
     if (!isNewProperty || !isExistingProperty()) {
       var prop = getProperty();
-      saveWebService(wsBuilder().property(prop.getName(), prop.getValue()));
+      if (!VariablePropertyUpdater.update(app, prop)) {
+        saveWebService(wsBuilder().property(prop.getName(), prop.getValue()));
+      }
     }
     loadWebService();
   }
