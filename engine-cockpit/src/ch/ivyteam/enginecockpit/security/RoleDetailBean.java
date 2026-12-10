@@ -39,10 +39,13 @@ import ch.ivyteam.ivy.security.role.NewRole;
 import ch.ivyteam.ivy.workflow.IWorkflowContext;
 import ch.ivyteam.ivy.workflow.TaskState;
 import ch.ivyteam.ivy.workflow.query.TaskQuery;
+import ch.ivyteam.log.Logger;
 
 @Named
 @ViewScoped
 public class RoleDetailBean implements Serializable {
+
+  private static final Logger LOGGER = Logger.getLogger(RoleDetailBean.class);
 
   @Inject
   private ManagerBean managerBean;
@@ -71,6 +74,7 @@ public class RoleDetailBean implements Serializable {
   private final LazyCount runningTaskCount = new LazyCount();
   private final LazyCount directTaskCount = new LazyCount();
   private final LazyCount userInheritCount = new LazyCount();
+  private Boolean inheritedUserQuerySkipped;
 
   public String getSecuritySystem() {
     return securitySystemName;
@@ -96,6 +100,7 @@ public class RoleDetailBean implements Serializable {
     }
     var securitySystem = new SecuritySystem(securityContext);
     usersOfRole = new UserDataModel(securitySystem);
+    inheritedUserQuerySkipped = null;
     directoryBrowser = new DirectoryBrowserBean();
 
     var iRole = securityContext.roles().find(roleName);
@@ -172,6 +177,7 @@ public class RoleDetailBean implements Serializable {
     try {
       iRole.move(parentRole);
       role.setParentRoleName(newParentRoleName);
+      invalidateInheritedUserQueryState();
     } catch (Exception ex) {
       var msg = new FacesMessage(FacesMessage.SEVERITY_ERROR, "Role Parent not saved", ex.getMessage());
       FacesContext.getCurrentInstance().addMessage("msgs", msg);
@@ -343,12 +349,14 @@ public class RoleDetailBean implements Serializable {
       return;
     }
     getIRole().addRoleMember(getIRole(roleMemberName));
+    invalidateInheritedUserQueryState();
     roleMemberName = "";
     loadMembersOfRole();
   }
 
   public void removeMember(String member) {
     getIRole().removeRoleMember(getIRole(member));
+    invalidateInheritedUserQueryState();
     loadMembersOfRole();
   }
 
@@ -396,8 +404,38 @@ public class RoleDetailBean implements Serializable {
   }
 
   public String getUserInheritCount() {
+    if (shouldSkipInheritedUserQuery()) {
+      return "-";
+    }
     return getCount(userInheritCount, "inherited user count",
-        () -> securityContext.users().query().where().hasRole(getIRole()).executor().count());
+        () -> {
+          try {
+            return securityContext.users().query().where().hasRole(getIRole()).executor().count();
+          } catch (RuntimeException ex) {
+            usersOfRole.markInheritedUserCountFailed();
+            throw ex;
+          }
+        });
+  }
+
+  private boolean shouldSkipInheritedUserQuery() {
+    if (inheritedUserQuerySkipped == null) {
+      try {
+        var skip = usersOfRole.shouldSkipUserQueries();
+        usersOfRole.markRoleHierarchyCheckSucceeded();
+        inheritedUserQuerySkipped = skip;
+      } catch (RuntimeException ex) {
+        usersOfRole.markRoleHierarchyCheckFailed();
+        LOGGER.error("Could not inspect role hierarchy for inherited user query for role '" + roleName + "'", ex);
+        return true;
+      }
+    }
+    return inheritedUserQuerySkipped;
+  }
+
+  private void invalidateInheritedUserQueryState() {
+    inheritedUserQuerySkipped = null;
+    usersOfRole.invalidateRoleHierarchyStatus();
   }
 
   public String getRunningTaskCount() {
