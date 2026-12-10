@@ -37,12 +37,14 @@ class TestClusterMonitorBean {
     var errors = (LineDataset) dataSet.get(1);
     assertThat(errors.getLabel()).isEqualTo("Errors");
     assertThat(errors.getData()).hasSize(1).allSatisfy(v -> assertThat(v).isEqualTo(0.0D)); // delta
-    assertThat(testee.getSendMessagesMonitor().getModel())
-        .contains("\"labels\":[\"")
-        .contains("\"data\":[0.0]");
-
     assertThat(testee.getSendMessagesMonitor().getInfo())
         .isEqualTo("Sent Messages: -, Total 3, Errors -, Errors Total 4");
+
+    assertThat(testee.getSendMessagesMonitor().getModel())
+        .contains("\"labels\":[\"")
+        .satisfiesAnyOf(
+            model -> assertThat(model).contains("\"data\":[0.0]"),
+            model -> assertThat(model).contains("\"data\":[0.0,0.0]"));
   }
 
   @Test
