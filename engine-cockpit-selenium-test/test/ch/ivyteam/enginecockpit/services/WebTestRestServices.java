@@ -40,6 +40,12 @@ class WebTestRestServices {
     Selenide.switchTo().defaultContent();
     $("#configRestBackend").shouldBe(visible).click();
     var configs = new Table(By.id("config:form:configTable"));
-    configs.firstColumnShouldBe(CollectionCondition.size(5));
+    configs.firstColumnShouldBe(CollectionCondition.exactTexts(
+        "REST.Servlet.API",
+        "REST.Servlet.CSRF.Protection",
+        "REST.Servlet.Deployment",
+        "REST.Servlet.Enabled",
+        "REST.Servlet.JSON.IvyDateAsJavaTime",
+        "REST.Servlet.Tracing"));
   }
 }
