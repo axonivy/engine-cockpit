@@ -27,10 +27,14 @@ pipeline {
       steps {
         script {
           docker.build('maven', '-f build/Dockerfile.maven .').inside() {
-            maven cmd: "verify -f image-validation/pom.xml -ntp -Dmaven.test.skip=true " + 
-                "-Dref.screenshot.build='${getScreenshotRefBranch()}' " + 
-                "-Dimg.similarity=${getImageSimilarity()} " + 
-                "-Pscreenshots-verify "
+            def mvnArgs = "verify -f image-validation/pom.xml -ntp -Dmaven.test.skip=true " +
+                "-Dimg.similarity=${getImageSimilarity()} -Pscreenshots-verify"
+            def previousBuild = isReleasingBranch() ? currentBuild.previousSuccessfulBuild : null
+            if (previousBuild != null) {
+              def refBranch = env.BRANCH_NAME.replace('/', '%252F')
+              mvnArgs += " -Dref.screenshot.build='${refBranch}' -Dref.screenshot.run=${previousBuild.number}"
+            }
+            maven cmd: mvnArgs
             archiveArtifacts '**/target/*.html'
             def common = load 'build/build.groovy'
             common.recordMavenIssues();
@@ -40,13 +44,6 @@ pipeline {
       }
     }
   }
-}
-
-def getScreenshotRefBranch() {
-  if (isReleasingBranch() && currentBuild.previousSuccessfulBuild != null) {
-    return env.BRANCH_NAME.replace('/', '%252F')
-  }
-  return 'master'
 }
 
 def getImageSimilarity() {

@@ -18,7 +18,9 @@
 
       <properties>
         <test.target.dir>${project.build.directory}/../../engine-cockpit-selenium-test/target/</test.target.dir>
-        <ref.screenshot.build>master</ref.screenshot.build>
+        <!-- Jenkins counts unstable runs as successful; use a stable baseline from this release line by default. -->
+        <ref.screenshot.build>release%252F14.0</ref.screenshot.build>
+        <ref.screenshot.run>lastStableBuild</ref.screenshot.run>
       </properties>
     
       <build>
@@ -37,7 +39,7 @@
             </executions>
             <configuration>
               <target>
-                <get src="https://jenkins.ivyteam.io/job/engine-cockpit_screenshots/job/${ref.screenshot.build}/lastSuccessfulBuild/artifact/engine-cockpit-selenium-test/target/docu/screenshots/*zip*/screenshots.zip"
+                <get src="https://jenkins.ivyteam.io/job/engine-cockpit_screenshots/job/${ref.screenshot.build}/${ref.screenshot.run}/artifact/engine-cockpit-selenium-test/target/docu/screenshots/*zip*/screenshots.zip"
                      dest="${project.build.directory}" />
                 <unzip dest="${project.build.directory}">
                   <fileset dir="${project.build.directory}">
