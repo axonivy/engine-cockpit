@@ -94,13 +94,6 @@ public class Property {
     return sensitive ? "*****" : value;
   }
 
-  public String getResolvedValue() {
-    if (!isDynamic()) {
-      return null;
-    }
-    return sensitive ? "*****" : value;
-  }
-
   @Override
   public boolean equals(Object obj) {
     if (!(obj instanceof Property)) {

@@ -43,8 +43,6 @@
       <p:outputLabel rendered="#{cc.attrs.bean.property.dynamic}" value="#{ivy.cm.co('/common/Variable')}" />
       <h:panelGroup rendered="#{cc.attrs.bean.property.dynamic}">
         <h:outputText value="#{cc.attrs.bean.property.variableReference}" />
-        <h:outputText styleClass="ml-2"
-          value="(#{cc.attrs.bean.property.resolvedValue})" />
         <h:outputLink onclick="PF('propertyModal').hide();" styleClass="ml-2" value="variables.xhtml">
           <f:param name="app" value="#{cc.attrs.bean.app}" />
           <f:param name="variable" value="#{cc.attrs.bean.property.variableName}" />
