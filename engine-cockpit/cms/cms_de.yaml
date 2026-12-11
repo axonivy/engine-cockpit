@@ -1129,6 +1129,7 @@ roleDetailUsers:
   InheritedUser: Dieser Benutzer wird durch eine Unterrolle oder ein Rollenmitglied geerbt
   SearchUserToAddPlaceholder: Suche Benutzer zum Hinzufügen
   SearchUsersPlaceholder: Suche
+  UsersCouldNotBeLoadedMessage: Die Benutzer dieser Rolle konnten nicht geladen werden.
   UsersOfRole: Benutzer der Rolle
 roles:
   ExternalRoleNameMessage: '[Externe: ''${role}'']'

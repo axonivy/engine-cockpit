@@ -14,12 +14,18 @@ public class LazyCount implements Serializable {
   private Long value;
 
   public Long getCount(String description, LongSupplier query) {
+    return getCount(description, query, true);
+  }
+
+  public Long getCount(String description, LongSupplier query, boolean logFailure) {
     if (!initialized) {
       initialized = true;
       try {
         value = query.getAsLong();
       } catch (RuntimeException ex) {
-        LOGGER.error("Could not load " + description, ex);
+        if (logFailure) {
+          LOGGER.error("Could not load " + description, ex);
+        }
       }
     }
     return value;

@@ -71,6 +71,7 @@ public class RoleDetailBean implements Serializable {
   private final LazyCount runningTaskCount = new LazyCount();
   private final LazyCount directTaskCount = new LazyCount();
   private final LazyCount userInheritCount = new LazyCount();
+  private Boolean inheritedUserQuerySkipped;
 
   public String getSecuritySystem() {
     return securitySystemName;
@@ -96,6 +97,7 @@ public class RoleDetailBean implements Serializable {
     }
     var securitySystem = new SecuritySystem(securityContext);
     usersOfRole = new UserDataModel(securitySystem);
+    inheritedUserQuerySkipped = null;
     directoryBrowser = new DirectoryBrowserBean();
 
     var iRole = securityContext.roles().find(roleName);
@@ -396,8 +398,30 @@ public class RoleDetailBean implements Serializable {
   }
 
   public String getUserInheritCount() {
+    if (shouldSkipInheritedUserQuery()) {
+      return "-";
+    }
     return getCount(userInheritCount, "inherited user count",
-        () -> securityContext.users().query().where().hasRole(getIRole()).executor().count());
+        () -> {
+          try {
+            return securityContext.users().query().where().hasRole(getIRole()).executor().count();
+          } catch (RuntimeException ex) {
+            usersOfRole.markNotAllLoaded();
+            throw ex;
+          }
+        }, false);
+  }
+
+  private boolean shouldSkipInheritedUserQuery() {
+    if (inheritedUserQuerySkipped == null) {
+      try {
+        inheritedUserQuerySkipped = usersOfRole.shouldSkipUserQueries();
+      } catch (RuntimeException ex) {
+        usersOfRole.markNotAllLoaded();
+        inheritedUserQuerySkipped = true;
+      }
+    }
+    return inheritedUserQuerySkipped;
   }
 
   public String getRunningTaskCount() {
@@ -422,7 +446,11 @@ public class RoleDetailBean implements Serializable {
   }
 
   private String getCount(LazyCount count, String description, LongSupplier query) {
-    var value = count.getCount(description + " for role '" + roleName + "'", query);
+    return getCount(count, description, query, true);
+  }
+
+  private String getCount(LazyCount count, String description, LongSupplier query, boolean logFailure) {
+    var value = count.getCount(description + " for role '" + roleName + "'", query, logFailure);
     return value == null ? "-" : managerBean.formatNumber(value);
   }
 
