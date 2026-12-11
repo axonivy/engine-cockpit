@@ -3,6 +3,8 @@ package ch.ivyteam.enginecockpit.services;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.assertCurrentUrlContains;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
 import static com.codeborne.selenide.CollectionCondition.size;
+import static com.codeborne.selenide.CollectionCondition.textsInAnyOrder;
+import static com.codeborne.selenide.Condition.attributeMatching;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.exactValue;
 import static com.codeborne.selenide.Condition.text;
@@ -124,6 +126,35 @@ class WebTestRestClientDetail {
     var editor = new PropertyEditor("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable");
     editor.editProperty("username", "editValue");
     editor.editProperty("username", "admin");
+  }
+
+  @Test
+  void dynamicVariableProperty() {
+    Navigation.toRestClientDetail("second-rest");
+    var propertyTable = new Table(By.id("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable"));
+    var appKeyRow = propertyTable.row("appKey");
+    appKeyRow.shouldHave(text("${ivy.var.password}"));
+    appKeyRow.$(".restclient-property-value").shouldNotHave(attributeMatching("title", ".+"));
+
+    var appKeyRowNumber = propertyTable.getRowNumber("appKey");
+    propertyTable.clickButtonForEntry("appKey", "editPropertyEditor:editPropertyBtn");
+    var propertyModalId = "restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable:"
+        + appKeyRowNumber + ":editPropertyEditor:propertyModal";
+    var propertyModal = $(By.id(propertyModalId)).shouldBe(visible);
+    propertyModal.shouldHave(text("${ivy.var.password}"));
+    propertyModal.shouldNotHave(text("(test)"));
+    var editVariableLink = propertyModal.$("a[href*='variables.xhtml']").shouldBe(visible);
+    editVariableLink.shouldHave(attributeMatching("href", ".*variables\\.xhtml.*variable=password.*"));
+    editVariableLink.click();
+
+    assertCurrentUrlContains("variables.xhtml");
+    Tab.APP.switchToDefault();
+    var appTab = "apps:applicationTabView:" + Tab.APP.getSelectedTabIndex() + ":";
+    var variableTable = new Table(By.id(appTab + "config:form:configTable"), "span");
+    variableTable.firstColumnShouldBe(textsInAnyOrder("password"));
+    variableTable.clickButtonForEntry("password", "editConfigBtn");
+    $(By.id(appTab + "config:editConfigurationModal")).shouldBe(visible);
+    $(By.id(appTab + "config:editConfigurationForm:editConfigurationKey")).shouldBe(exactText("password"));
   }
 
   @Test
