@@ -8,6 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.enginecockpit.services.model.IService;
 import ch.ivyteam.enginecockpit.util.DateUtil;
+import ch.ivyteam.ivy.application.app.Application;
 import ch.ivyteam.ivy.db.Database;
 import ch.ivyteam.ivy.db.IExternalDatabaseRuntimeConnection;
 import ch.ivyteam.ivy.db.IStatementExecution;
@@ -24,6 +25,10 @@ public class DatabaseDto implements IService {
   private boolean passwordChanged;
 
   public DatabaseDto(Database db) {
+    this(db, null);
+  }
+
+  public DatabaseDto(Database db, Application app) {
     name = db.name();
     url = db.url();
     driver = db.driver();
@@ -31,7 +36,8 @@ public class DatabaseDto implements IService {
     password = db.password();
     maxConnections = db.maxConnections();
     properties = db.properties().stream()
-        .map(entry -> new Property(entry.key(), entry.value(), entry.isDefault()))
+        .map(entry -> new Property(entry.key(), entry.value(),
+            db.metas().get("Properties." + entry.key()), entry.isDefault(), app))
         .collect(Collectors.toList());
     passwordChanged = false;
   }

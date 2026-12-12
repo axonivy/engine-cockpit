@@ -4,6 +4,7 @@ import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.assertCurrentUrlCo
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
 import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.CollectionCondition.textsInAnyOrder;
+import static com.codeborne.selenide.Condition.attribute;
 import static com.codeborne.selenide.Condition.attributeMatching;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.exactValue;
@@ -134,7 +135,7 @@ class WebTestRestClientDetail {
     var propertyTable = new Table(By.id("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable"));
     var appKeyRow = propertyTable.row("appKey");
     appKeyRow.shouldHave(text("${ivy.var.password}"));
-    appKeyRow.$(".restclient-property-value").shouldHave(attributeMatching("title", ".+"));
+    appKeyRow.$(".restclient-property-value").shouldHave(attribute("title", "*****"));
 
     var appKeyRowNumber = propertyTable.getRowNumber("appKey");
     propertyTable.clickButtonForEntry("appKey", "editPropertyEditor:editPropertyBtn");
@@ -142,6 +143,8 @@ class WebTestRestClientDetail {
         + appKeyRowNumber + ":editPropertyEditor:propertyModal";
     var propertyModal = $(By.id(propertyModalId)).shouldBe(visible);
     propertyModal.shouldHave(text("${ivy.var.password}"));
+    propertyModal.shouldHave(text("(*****)"));
+    propertyModal.shouldNotHave(text("(test)"));
     var editVariableLink = propertyModal.$("a[href*='variables.xhtml']").shouldBe(visible);
     editVariableLink.shouldHave(attributeMatching("href", ".*variables\\.xhtml.*variable=password.*"));
     editVariableLink.click();

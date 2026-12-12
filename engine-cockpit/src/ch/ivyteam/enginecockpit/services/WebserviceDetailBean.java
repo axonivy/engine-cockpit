@@ -116,7 +116,7 @@ public class WebserviceDetailBean extends DetailView implements FeatureEditor, S
           Ivy.cm().content("/webServiceDetail/NotFoundWebService").replace("webservice", webserviceKey).get());
       return;
     }
-    webservice = new Webservice(ws);
+    webservice = new Webservice(ws, app);
   }
 
   public Webservice getWebservice() {

@@ -1,10 +1,13 @@
 package ch.ivyteam.enginecockpit.commons;
 
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import ch.ivyteam.ivy.application.app.Application;
+import ch.ivyteam.ivy.application.config.Config;
 import ch.ivyteam.ivy.application.config.Meta;
 import ch.ivyteam.ivy.configuration.restricted.ConfigValueFormat;
 
@@ -31,6 +34,15 @@ public class Property {
   }
 
   public Property(String name, String value, Meta meta, boolean isDefault) {
+    this(name, value, meta, isDefault, (Application) null);
+  }
+
+  public Property(String name, String value, Meta meta, boolean isDefault, Application app) {
+    this(name, value, meta, isDefault,
+        app == null ? null : variableName -> variableMeta(app, variableName));
+  }
+
+  Property(String name, String value, Meta meta, boolean isDefault, Function<String, Meta> variableMeta) {
     this.name = name;
     this.value = value;
     this.isDefault = isDefault;
@@ -43,8 +55,16 @@ public class Property {
           variableName = matcher.group(1);
         }
       }
-      this.sensitive = meta.format() == ConfigValueFormat.PASSWORD ? true : false;
+      if (isDynamic() && variableMeta != null) {
+        var variable = variableMeta.apply(variableName);
+        sensitive |= variable != null && variable.format() == ConfigValueFormat.PASSWORD;
+      }
     }
+  }
+
+  private static Meta variableMeta(Application app, String variableName) {
+    var variable = Config.of(app).get("Variables." + variableName);
+    return variable == null ? null : variable.meta();
   }
 
   public String getName() {
