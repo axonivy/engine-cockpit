@@ -40,7 +40,8 @@
         <h:outputText value="#{property.name}" styleClass="webservice-property-name" />
       </p:column>
       <p:column headerText="#{ivy.cm.co('/common/Value')}">
-        <h:outputText value="#{property.displayValue}" styleClass="webservice-property-value" />
+        <h:outputText value="#{property.displayValue}" title="#{property.resolvedValue}"
+          styleClass="webservice-property-value" />
       </p:column>
       <p:column styleClass="table-btn-2">
         <f:facet name="header">

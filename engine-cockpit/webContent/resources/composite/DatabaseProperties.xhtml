@@ -29,7 +29,8 @@
           styleClass="database-property-key" />
       </p:column>
       <p:column headerText="#{ivy.cm.co('/common/Value')}">
-        <h:outputText value="#{property.displayValue}" styleClass="database-property-value" />
+        <h:outputText value="#{property.displayValue}" title="#{property.resolvedValue}"
+          styleClass="database-property-value" />
       </p:column>
       <p:column styleClass="table-btn-2">
         <f:facet name="header">

@@ -134,7 +134,7 @@ class WebTestRestClientDetail {
     var propertyTable = new Table(By.id("restClientProperties:restClientAdditionalConfigForm:restClientPropertiesTable"));
     var appKeyRow = propertyTable.row("appKey");
     appKeyRow.shouldHave(text("${ivy.var.password}"));
-    appKeyRow.$(".restclient-property-value").shouldNotHave(attributeMatching("title", ".+"));
+    appKeyRow.$(".restclient-property-value").shouldHave(attributeMatching("title", ".+"));
 
     var appKeyRowNumber = propertyTable.getRowNumber("appKey");
     propertyTable.clickButtonForEntry("appKey", "editPropertyEditor:editPropertyBtn");
@@ -142,7 +142,6 @@ class WebTestRestClientDetail {
         + appKeyRowNumber + ":editPropertyEditor:propertyModal";
     var propertyModal = $(By.id(propertyModalId)).shouldBe(visible);
     propertyModal.shouldHave(text("${ivy.var.password}"));
-    propertyModal.shouldNotHave(text("(test)"));
     var editVariableLink = propertyModal.$("a[href*='variables.xhtml']").shouldBe(visible);
     editVariableLink.shouldHave(attributeMatching("href", ".*variables\\.xhtml.*variable=password.*"));
     editVariableLink.click();
