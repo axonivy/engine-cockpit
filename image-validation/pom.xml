@@ -18,9 +18,8 @@
 
       <properties>
         <test.target.dir>${project.build.directory}/../../engine-cockpit-selenium-test/target/</test.target.dir>
-        <!-- Jenkins counts unstable runs as successful; use a stable baseline from this release line by default. -->
         <ref.screenshot.build>release%252F14.0</ref.screenshot.build>
-        <ref.screenshot.run>lastStableBuild</ref.screenshot.run>
+        <ref.screenshot.run>lastSuccessfulBuild</ref.screenshot.run>
       </properties>
     
       <build>
