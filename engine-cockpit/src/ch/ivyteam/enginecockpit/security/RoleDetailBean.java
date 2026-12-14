@@ -35,10 +35,13 @@ import ch.ivyteam.ivy.security.role.NewRole;
 import ch.ivyteam.ivy.workflow.IWorkflowContext;
 import ch.ivyteam.ivy.workflow.TaskState;
 import ch.ivyteam.ivy.workflow.query.TaskQuery;
+import ch.ivyteam.log.Logger;
 
 @ManagedBean
 @ViewScoped
 public class RoleDetailBean {
+
+  private static final Logger LOGGER = Logger.getLogger(RoleDetailBean.class);
 
   private String securitySystemName;
   private ISecurityContext securityContext;
@@ -166,6 +169,7 @@ public class RoleDetailBean {
     try {
       iRole.move(parentRole);
       role.setParentRoleName(newParentRoleName);
+      invalidateInheritedUserQueryState();
     } catch (Exception ex) {
       var msg = new FacesMessage(FacesMessage.SEVERITY_ERROR, "Role Parent not saved", ex.getMessage());
       FacesContext.getCurrentInstance().addMessage("msgs", msg);
@@ -337,12 +341,14 @@ public class RoleDetailBean {
       return;
     }
     getIRole().addRoleMember(getIRole(roleMemberName));
+    invalidateInheritedUserQueryState();
     roleMemberName = "";
     loadMembersOfRole();
   }
 
   public void removeMember(String member) {
     getIRole().removeRoleMember(getIRole(member));
+    invalidateInheritedUserQueryState();
     loadMembersOfRole();
   }
 
@@ -390,8 +396,32 @@ public class RoleDetailBean {
   }
 
   public String getUserInheritCount() {
+    if (shouldSkipInheritedUserQuery()) {
+      return "-";
+    }
     return getCount(userInheritCount, "inherited user count",
-        () -> securityContext.users().query().where().hasRole(getIRole()).executor().count());
+        () -> {
+          try {
+            return securityContext.users().query().where().hasRole(getIRole()).executor().count();
+          } catch (RuntimeException ex) {
+            usersOfRole.markInheritedUserCountFailed();
+            throw ex;
+          }
+        });
+  }
+
+  private boolean shouldSkipInheritedUserQuery() {
+    try {
+      return usersOfRole.shouldSkipUserQueries();
+    } catch (RuntimeException ex) {
+      usersOfRole.markRoleHierarchyCheckFailed();
+      LOGGER.error("Could not inspect role hierarchy for inherited user query for role '" + roleName + "'", ex);
+      return true;
+    }
+  }
+
+  private void invalidateInheritedUserQueryState() {
+    usersOfRole.invalidateRoleHierarchyStatus();
   }
 
   public String getRunningTaskCount() {

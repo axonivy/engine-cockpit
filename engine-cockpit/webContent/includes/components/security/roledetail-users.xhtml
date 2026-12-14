@@ -25,9 +25,17 @@
           icon="si si-add" title="Add" disabled="#{roleDetailBean.managed}" 
           styleClass="ml-1 flex-shrink-0 rounded-button" />
       </div>
+      <p:outputPanel id="roleQueryWarning" layout="block" styleClass="card-top-static-message">
+        <p:staticMessage severity="warn" summary="Warning"
+          detail="Users for this role could not be loaded."
+          rendered="#{roleDetailBean.usersOfRole.notAllLoaded}" />
+      </p:outputPanel>
       <p:dataTable id="roleUserTable" value="#{roleDetailBean.usersOfRole}" widgetVar="usersOfRoleTable" var="user"
         lazy="true" paginator="true" rows="10" paginatorPosition="bottom" paginatorAlwaysVisible="false"
-        styleClass="mt-2">
+        styleClass="mt-2" emptyMessage="#{roleDetailBean.usersOfRole.notAllLoaded ? '' : 'No records found.'}">
+        <p:ajax event="page" update="@this :usersOfRoleForm:roleQueryWarning" />
+        <p:ajax event="sort" update="@this :usersOfRoleForm:roleQueryWarning" />
+        <p:ajax event="filter" update="@this :usersOfRoleForm:roleQueryWarning" />
         <f:facet name="header">
           <div class="flex">
             <span class="ui-input-icon-left filter-container ui-fluid" style="width: 100%;">

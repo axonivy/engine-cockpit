@@ -1,9 +1,14 @@
 package ch.ivyteam.enginecockpit.security.model;
 
+import java.sql.SQLException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
@@ -17,6 +22,7 @@ import org.primefaces.model.SortOrder;
 
 import ch.ivyteam.enginecockpit.commons.TableFilter;
 import ch.ivyteam.ivy.jsf.primefaces.sort.SortMetaConverter;
+import ch.ivyteam.ivy.persistence.PersistencyException;
 import ch.ivyteam.ivy.security.IRole;
 import ch.ivyteam.ivy.security.query.UserQuery;
 
@@ -24,6 +30,8 @@ public class UserDataModel extends LazyDataModel<User> implements TableFilter {
 
   private static final String MANUAL_FILTER = "manual";
   private static final String DISABLED_FILTER = "disabled";
+  private static final int MAXIMUM_ROLE_COUNT = 10_000;
+
   private SecuritySystem securitySystem;
   private IRole filterRole;
   private String filter;
@@ -31,6 +39,11 @@ public class UserDataModel extends LazyDataModel<User> implements TableFilter {
   private boolean showManualUsers;
   private List<SelectItem> contentFilters;
   private List<String> selectedContentFilters;
+  private boolean roleHierarchyTooLarge;
+  private Boolean userQueriesShouldBeSkipped;
+  private boolean userListLoadFailed;
+  private boolean inheritedUserCountFailed;
+  private boolean roleHierarchyCheckFailed;
 
   public UserDataModel(SecuritySystem securitySystem) {
     this.securitySystem = securitySystem;
@@ -42,6 +55,11 @@ public class UserDataModel extends LazyDataModel<User> implements TableFilter {
 
   public void setFilterRole(IRole filterRole) {
     this.filterRole = filterRole;
+    userQueriesShouldBeSkipped = null;
+    roleHierarchyTooLarge = false;
+    userListLoadFailed = false;
+    inheritedUserCountFailed = false;
+    roleHierarchyCheckFailed = false;
   }
 
   public void setFilter(String filter) {
@@ -50,6 +68,44 @@ public class UserDataModel extends LazyDataModel<User> implements TableFilter {
 
   public String getFilter() {
     return filter;
+  }
+
+  public boolean isNotAllLoaded() {
+    return roleHierarchyTooLarge || userListLoadFailed || inheritedUserCountFailed || roleHierarchyCheckFailed;
+  }
+
+  public void markInheritedUserCountFailed() {
+    inheritedUserCountFailed = true;
+  }
+
+  public void markRoleHierarchyCheckFailed() {
+    roleHierarchyCheckFailed = true;
+  }
+
+  public void markRoleHierarchyCheckSucceeded() {
+    roleHierarchyCheckFailed = false;
+  }
+
+  public void invalidateRoleHierarchyStatus() {
+    userQueriesShouldBeSkipped = null;
+    roleHierarchyTooLarge = false;
+    roleHierarchyCheckFailed = false;
+  }
+
+  public boolean shouldSkipUserQueries() {
+    if (userQueriesShouldBeSkipped != null) {
+      return userQueriesShouldBeSkipped;
+    }
+    try {
+      roleHierarchyTooLarge = hasTooManyRoles(filterRole);
+      markRoleHierarchyCheckSucceeded();
+      userQueriesShouldBeSkipped = roleHierarchyTooLarge;
+    } catch (RuntimeException ex) {
+      markRoleHierarchyCheckFailed();
+      userQueriesShouldBeSkipped = true;
+      throw ex;
+    }
+    return userQueriesShouldBeSkipped;
   }
 
   public void loadContentFilters(boolean isIvySecSystem) {
@@ -100,20 +156,75 @@ public class UserDataModel extends LazyDataModel<User> implements TableFilter {
 
   @Override
   public List<User> load(int first, int pageSize, Map<String, SortMeta> sortBy, Map<String, FilterMeta> filterBy) {
-    var userQuery = userQuery();
+    List<User> users;
+    try {
+      if (shouldSkipUserQueries()) {
+        userListLoadFailed = false;
+        setRowCount(0);
+        return List.of();
+      }
+      var userQuery = userQuery();
+      filterRole(userQuery);
+      applyFilter(userQuery);
+      applyOrdering(userQuery, sortBy);
 
-    filterRole(userQuery);
-    applyFilter(userQuery);
-    applyOrdering(userQuery, sortBy);
+      users = userQuery
+          .executor()
+          .results(first, pageSize).stream()
+          .map(User::new)
+          .collect(Collectors.toList());
+      setRowCount((int) userQuery.executor().count());
+      userListLoadFailed = false;
+    } catch (RuntimeException ex) {
+      if (!isPersistencyException(ex)) {
+        throw ex;
+      }
+      userListLoadFailed = true;
+      setRowCount(0);
+      return List.of();
+    }
 
-    var users = userQuery
-        .executor()
-        .results(first, pageSize).stream()
-        .map(User::new)
-        .collect(Collectors.toList());
     checkIfUserIsLoggedIn(securitySystem, users);
-    setRowCount((int) userQuery.executor().count());
     return users;
+  }
+
+  private static boolean isPersistencyException(RuntimeException exception) {
+    for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+      if (cause instanceof SQLException || cause instanceof PersistencyException) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean hasTooManyRoles(IRole role) {
+    if (role == null) {
+      return false;
+    }
+    Set<IRole> discovered = new HashSet<>();
+    Deque<IRole> rolesToTraverse = new ArrayDeque<>();
+    discovered.add(role);
+    rolesToTraverse.addLast(role);
+    while (!rolesToTraverse.isEmpty()) {
+      var nextRole = rolesToTraverse.removeFirst();
+      if (addRoles(nextRole.getChildRoles(), discovered, rolesToTraverse)
+          || addRoles(nextRole.getRoleMembers(), discovered, rolesToTraverse)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean addRoles(List<IRole> roles, Set<IRole> discovered, Deque<IRole> rolesToTraverse) {
+    for (var role : roles) {
+      if (discovered.add(role)) {
+        if (discovered.size() > MAXIMUM_ROLE_COUNT) {
+          return true;
+        }
+        rolesToTraverse.addLast(role);
+      }
+    }
+    return false;
   }
 
   private void filterRole(UserQuery userQuery) {
