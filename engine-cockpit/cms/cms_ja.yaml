@@ -1142,6 +1142,7 @@ roleDetailUsers:
   InheritedUser: このユーザーは、サブロールまたはロールメンバーによって継承されます
   SearchUserToAddPlaceholder: 追加するユーザーを検索する
   SearchUsersPlaceholder: 検索
+  UsersCouldNotBeLoadedMessage: このロールのユーザーを読み込めませんでした。
   UsersOfRole: ロールのユーザー
 roles:
   ExternalRoleNameMessage: '[外部：''${role}'']'
