@@ -32,12 +32,16 @@ public class Webservice implements IService {
   private final Map<String, PortType> portTypeMap = new HashMap<>();
 
   public Webservice(WebServiceClient webservice) {
+    this(webservice, null);
+  }
+
+  public Webservice(WebServiceClient webservice, ch.ivyteam.enginecockpit.application.model.Application app) {
     name = webservice.name();
     description = webservice.description();
     wsdlUrl = webservice.wsdlUrl();
     var metas = webservice.metas();
     properties = webservice.properties().stream()
-        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault()))
+        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault(), app))
         .collect(Collectors.toList());
     password = properties.stream().filter(p -> Objects.equals(p.getName(), "password"))
         .map(Property::getValue).findFirst().orElse("");

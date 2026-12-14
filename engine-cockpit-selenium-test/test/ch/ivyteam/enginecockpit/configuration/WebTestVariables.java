@@ -92,9 +92,7 @@ public class WebTestVariables {
     String config = "PORTAL_DASHBOARD";
     variableTable().clickButtonForEntry(config, "editConfigBtn");
     String onelineJson = "{ \"name\": \"this is a json file\" }";
-    String editJson = "{\n"
-        + "  \"name\": \"this is a json file\"\n"
-        + "}";
+    String editJson = "{  \"name\": \"this is a json file\"}";
     assertConfig()
         .assertKey(config)
         .assertDesc("Default Dashboard")

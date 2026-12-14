@@ -11,6 +11,7 @@ import javax.ws.rs.core.UriBuilder;
 
 import org.apache.commons.lang3.StringUtils;
 
+import ch.ivyteam.enginecockpit.application.model.Application;
 import ch.ivyteam.enginecockpit.commons.Feature;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.ivy.rest.client.RestClient;
@@ -30,13 +31,17 @@ public class RestClientDto implements IService {
   private final Map<String, Object> connectionProps;
 
   public RestClientDto(RestClient client) {
+    this(client, null);
+  }
+
+  public RestClientDto(RestClient client, Application app) {
     name = client.name();
     url = client.uri();
     description = client.description();
     uniqueId = client.uniqueId();
     var metas = client.metas();
     properties = client.properties().stream()
-        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault()))
+        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault(), app))
         .collect(Collectors.toList());
     password = properties.stream().filter(p -> Objects.equals(p.getName(), "password"))
         .map(Property::getValue).findFirst().orElse("");

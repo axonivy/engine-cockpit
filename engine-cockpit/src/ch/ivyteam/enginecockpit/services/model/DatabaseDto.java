@@ -7,6 +7,7 @@ import javax.ws.rs.core.UriBuilder;
 
 import org.apache.commons.lang3.StringUtils;
 
+import ch.ivyteam.enginecockpit.application.model.Application;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.enginecockpit.util.DateUtil;
 import ch.ivyteam.ivy.db.Database;
@@ -24,6 +25,10 @@ public class DatabaseDto implements IService {
   private boolean passwordChanged;
 
   public DatabaseDto(Database db) {
+    this(db, null);
+  }
+
+  public DatabaseDto(Database db, Application app) {
     name = db.name();
     url = db.url();
     driver = db.driver();
@@ -31,7 +36,8 @@ public class DatabaseDto implements IService {
     password = db.password();
     maxConnections = db.maxConnections();
     properties = db.properties().stream()
-        .map(entry -> new Property(entry.key(), entry.value(), entry.isDefault()))
+        .map(entry -> new Property(entry.key(), entry.value(),
+            db.metas().get(entry.key()), entry.isDefault(), app))
         .collect(Collectors.toList());
     passwordChanged = false;
   }
