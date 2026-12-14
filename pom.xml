@@ -22,6 +22,5 @@
     <module>engine-cockpit-selenium-test</module>
 
     <module>maven-config</module>
-    <module>image-validation</module>
   </modules>
 </project>
