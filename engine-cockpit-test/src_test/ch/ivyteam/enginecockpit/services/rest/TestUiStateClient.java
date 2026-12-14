@@ -72,7 +72,10 @@ class TestUiStateClient {
 
   @Test
   void modifyRestDto() {
-    var restClient = RestClient.create("").toRestClient();
+    var restClient = RestClient.create("")
+        .property("username", "admin")
+        .property("password", "old-password")
+        .toRestClient();
     var client = new UiStateClient(restClient);
     var dto = new RestClientDto(restClient);
     dto.setUrl("https://url.com");
@@ -84,6 +87,18 @@ class TestUiStateClient {
     assertThat(getPropertyValue(uiStateClient, "username")).isEqualTo("Fritz");
     assertThat(getPropertyValue(uiStateClient, "password")).isEqualTo("password");
     assertThat(uiStateClient.uri()).isEqualTo("https://url.com");
+  }
+
+  @Test
+  void modifyRestDto_withUntouchedCredentials_doesNotAddProperties() {
+    var restClient = RestClient.create("").toRestClient();
+    var dto = new RestClientDto(restClient);
+    dto.setUsername("");
+    dto.setPassword("");
+
+    var client = new UiStateClient(restClient).setUiState(dto).toClient();
+
+    assertThat(client.properties()).isEmpty();
   }
 
   private String getPropertyValueTime(RestClient client, String key) {

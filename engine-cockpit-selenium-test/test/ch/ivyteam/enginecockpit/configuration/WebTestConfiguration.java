@@ -415,21 +415,27 @@ class WebTestConfiguration {
 
     public ConfigAssert assertValue(String value) {
       var configValue = $(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue"));
-      String classAttr = configValue.getAttribute("class");
-      if (Strings.CS.contains(classAttr, "ui-chkbox")) {
-        PrimeUi.selectBooleanCheckbox(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue"))
-            .shouldBeChecked(Boolean.parseBoolean(value));
-      } else if (Strings.CS.contains(classAttr, "ui-inputnumber")) {
-        $(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue_input"))
-            .shouldBe(exactValue(value));
-      } else if (Strings.CS.contains(classAttr, "ui-selectonemenu")) {
-        SelectOneMenu menu = PrimeUi.selectOne(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue"));
-        menu.selectedItemShould(exactText(value));
-      } else if (Strings.CS.contains(configValue.getTagName(), "textarea")) {
-        configValue.shouldNotBe(visible).shouldBe(exactValue(value));
-        $(".CodeMirror").shouldBe(visible, text("this is a json file"));
+      var codeMirror = configValue.parent().$(".CodeMirror");
+      if (codeMirror.exists()) {
+        codeMirror.shouldBe(visible);
+        String codeMirrorValue = executeJavaScript("return arguments[0].CodeMirror.getValue();", codeMirror);
+        if (!Objects.equals(value, codeMirrorValue)) {
+          throw new AssertionError("Expected CodeMirror value <" + value + "> but was <" + codeMirrorValue + ">");
+        }
       } else {
-        $(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue")).shouldBe(exactValue(value));
+        String classAttr = configValue.getAttribute("class");
+        if (Strings.CS.contains(classAttr, "ui-chkbox")) {
+          PrimeUi.selectBooleanCheckbox(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue"))
+              .shouldBeChecked(Boolean.parseBoolean(value));
+        } else if (Strings.CS.contains(classAttr, "ui-inputnumber")) {
+          $(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue_input"))
+              .shouldBe(exactValue(value));
+        } else if (Strings.CS.contains(classAttr, "ui-selectonemenu")) {
+          SelectOneMenu menu = PrimeUi.selectOne(By.id(idPrefix + ":editConfigurationForm:editConfigurationValue"));
+          menu.selectedItemShould(exactText(value));
+        } else {
+          configValue.shouldBe(exactValue(value));
+        }
       }
       return this;
     }

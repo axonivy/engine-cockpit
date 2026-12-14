@@ -25,8 +25,10 @@ public class RestClientDto implements IService {
   private final List<Property> properties;
   private String password;
   private String username;
+  private final String originalUsername;
   private final List<Feature> features;
   private final UUID uniqueId;
+  private boolean usernameChanged;
   private boolean passwordChanged;
   private final Map<String, Object> connectionProps;
 
@@ -43,14 +45,16 @@ public class RestClientDto implements IService {
     properties = client.properties().stream()
         .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault(), app))
         .collect(Collectors.toList());
-    password = properties.stream().filter(p -> Objects.equals(p.getName(), "password"))
+    password = properties.stream().filter(p -> "password".equalsIgnoreCase(p.getName()))
         .map(Property::getValue).findFirst().orElse("");
-    username = properties.stream().filter(p -> Objects.equals(p.getName(), "username"))
+    username = properties.stream().filter(p -> "username".equalsIgnoreCase(p.getName()))
         .map(Property::getValue).findFirst().orElse("");
+    originalUsername = username;
     features = client.features().stream()
         .map(f -> new Feature(f.clazz(), f.isDefault()))
         .collect(Collectors.toList());
     passwordChanged = false;
+    usernameChanged = false;
     var propMap = new HashMap<String, String>();
     for (ch.ivyteam.ivy.rest.client.RestClientProperty prop : client.properties()) {
       propMap.put(prop.key(), prop.value());
@@ -108,6 +112,10 @@ public class RestClientDto implements IService {
     return passwordChanged;
   }
 
+  public boolean usernameChanged() {
+    return usernameChanged;
+  }
+
   public List<Property> getProperties() {
     return properties;
   }
@@ -129,5 +137,6 @@ public class RestClientDto implements IService {
 
   public void setUsername(String username) {
     this.username = username;
+    usernameChanged = !Objects.equals(originalUsername, username);
   }
 }
