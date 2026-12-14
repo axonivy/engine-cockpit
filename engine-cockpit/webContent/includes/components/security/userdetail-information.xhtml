@@ -18,7 +18,7 @@
         <h:panelGroup rendered="#{!userDetailBean.user.external or userDetailBean.ivySecuritySystem}">
           <p:commandButton id="disableUser" actionListener="#{userDetailBean.disableUser}" title="#{ivy.cm.co('/userDetailInformation/DisableUser')}"
             styleClass="p-flex-shrink-0 ml-#{!userDetailBean.ivySecuritySystem ? '1' : 'auto'} ui-button-warning rounded-button"
-            icon="ti ti-trash" update="userInformationForm"  rendered="#{userDetailBean.isUserEnabled()}" />
+            icon="ti ti-cancel" update="userInformationForm"  rendered="#{userDetailBean.isUserEnabled()}" />
           <p:commandButton id="enableUser" actionListener="#{userDetailBean.enableUser}" title="#{ivy.cm.co('/userDetailInformation/EnableUser')}"
             styleClass="p-flex-shrink-0 ml-#{!userDetailBean.ivySecuritySystem ? '1' : 'auto'} rounded-button" 
             icon="ti ti-circle-check" update="userInformationForm" rendered="#{userDetailBean.isUserDisabled()}" />
@@ -29,7 +29,7 @@
             <p:commandButton value="#{ivy.cm.co('/common/Cancel')}" onclick="PF('deleteUserConfirmDialog').hide();" type="button"
               styleClass="ui-button-secondary ui-button-flat modal-input-button" />
             <p:commandButton id="disableUserConfirmBtn" value="#{ivy.cm.co('/common/Disable')}" immediate="true"
-              actionListener="#{userDetailBean.disableUser}" icon="ti ti-trash" styleClass="modal-input-button"
+              actionListener="#{userDetailBean.disableUser}" icon="ti ti-cancel" styleClass="modal-input-button"
               rendered="#{userDetailBean.isUserEnabled()}" update="userInformationForm" />
             <p:commandButton id="deleteUserConfirmYesBtn" value="#{ivy.cm.co('/common/Delete')}" immediate="true"
               action="#{userDetailBean.deleteSelectedUser}" icon="ti ti-trash" styleClass="modal-input-button" />
