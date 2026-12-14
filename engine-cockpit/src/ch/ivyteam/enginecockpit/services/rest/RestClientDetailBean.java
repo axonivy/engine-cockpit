@@ -114,7 +114,7 @@ public class RestClientDetailBean extends DetailView implements FeatureEditor, S
   }
 
   private void loadRestClient() {
-    this.restClient = new RestClientDto(findRestClient());
+    this.restClient = new RestClientDto(findRestClient(), app);
   }
 
   private RestClient findRestClient() {

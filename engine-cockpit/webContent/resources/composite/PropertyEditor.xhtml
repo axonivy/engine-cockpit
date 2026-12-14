@@ -40,8 +40,20 @@
       </h:panelGroup>
       <h:outputText id="propertyName" rendered="#{not empty cc.attrs.bean.property.name}"
         value="#{cc.attrs.bean.property.name}" />
-      <p:outputLabel rendered="#{cc.attrs.bean.sensitive}" for="sensitiveValueInput" value="#{ivy.cm.co('/common/Value')}" />
-      <h:panelGroup rendered="#{cc.attrs.bean.sensitive}" styleClass="md-inputfield">
+      <p:outputLabel rendered="#{cc.attrs.bean.property.dynamic}" value="#{ivy.cm.co('/common/Variable')}" />
+      <h:panelGroup rendered="#{cc.attrs.bean.property.dynamic}">
+        <h:outputText value="#{cc.attrs.bean.property.variableReference}" />
+        <h:outputText styleClass="ml-2"
+          value="(#{cc.attrs.bean.property.resolvedValue})" />
+        <h:outputLink onclick="PF('propertyModal').hide();" styleClass="ml-2" value="variables.xhtml">
+          <f:param name="app" value="#{cc.attrs.bean.app}" />
+          <f:param name="variable" value="#{cc.attrs.bean.property.variableName}" />
+          #{ivy.cm.co('/configuration/GoEditVariableValueLink')}
+        </h:outputLink>
+      </h:panelGroup>
+
+      <p:outputLabel rendered="#{not cc.attrs.bean.property.dynamic and cc.attrs.bean.sensitive}" for="sensitiveValueInput" value="#{ivy.cm.co('/common/Value')}" />
+      <h:panelGroup rendered="#{not cc.attrs.bean.property.dynamic and cc.attrs.bean.sensitive}" styleClass="md-inputfield">
           <p:password id="sensitiveValueInput"
             value="#{cc.attrs.bean.property.value}"
             promptLabel="#{ivy.cm.co('/common/PleaseEnterPassword')}"
@@ -50,8 +62,8 @@
             strongLabel="#{ivy.cm.co('/common/Strong')}" />
         </h:panelGroup>
 
-      <p:outputLabel rendered="#{!cc.attrs.bean.sensitive}" for="valueInput" value="#{ivy.cm.co('/common/Value')}" />
-      <h:panelGroup rendered="#{!cc.attrs.bean.sensitive}" styleClass="md-inputfield">
+      <p:outputLabel rendered="#{not cc.attrs.bean.property.dynamic and !cc.attrs.bean.sensitive}" for="valueInput" value="#{ivy.cm.co('/common/Value')}" />
+      <h:panelGroup rendered="#{not cc.attrs.bean.property.dynamic and !cc.attrs.bean.sensitive}" styleClass="md-inputfield">
         <p:inputText id="valueInput" value="#{cc.attrs.bean.property.value}" />
       </h:panelGroup>
 
@@ -59,7 +71,8 @@
     <div class="custom-dialog-footer">
       <p:commandButton id="cancelProperty" onclick="PF('propertyModal').hide();" value="#{ivy.cm.co('/common/Cancel')}" type="button"
         styleClass="ui-button-secondary ui-button-flat modal-input-button" immediate="true" />
-      <p:commandButton id="saveProperty" validateClient="true" 
+      <p:commandButton id="saveProperty" validateClient="true"
+        rendered="#{not cc.attrs.bean.property.dynamic}"
         onsuccess="PF('propertyModal').hide()" action="#{cc.attrs.bean.saveProperty(cc.attrs.isNewProperty)}" 
         value="#{ivy.cm.co('/common/Save')}" icon="ti ti-device-floppy" update="#{cc.attrs.formName}"
         styleClass="modal-input-button" process="@form" />

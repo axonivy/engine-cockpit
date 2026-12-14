@@ -78,6 +78,32 @@ public class VariableBean implements ConfigView, Serializable {
     this.filter = filter;
   }
 
+  public void setApplicationName(String applicationName) {
+    if (StringUtils.isBlank(applicationName)) {
+      return;
+    }
+    managerBean.selectApplication(applicationName);
+    reloadVariables();
+  }
+
+  public String getApplicationName() {
+    return managerBean.getSelectedApplicationName();
+  }
+
+  public void setVariableName(String variableName) {
+    if (StringUtils.isBlank(variableName)) {
+      return;
+    }
+    filter = variableName;
+    filteredVariables = variables.stream()
+        .filter(variable -> variable.getKey().contains(variableName))
+        .collect(Collectors.toList());
+  }
+
+  public String getVariableName() {
+    return filter;
+  }
+
   @Override
   public void setActiveConfig(String configKey) {
     if (StringUtils.isNotBlank(configKey)) {

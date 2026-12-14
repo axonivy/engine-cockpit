@@ -95,7 +95,7 @@ public class DatabaseBean extends DetailView implements Serializable {
       return;
     }
 
-    database = new DatabaseDto(db);
+    database = new DatabaseDto(db, app);
     var externalDb = IExternalDatabaseManager.instance()
         .getExternalDatabaseApplicationContext(app)
         .getExternalDatabase(db.name());

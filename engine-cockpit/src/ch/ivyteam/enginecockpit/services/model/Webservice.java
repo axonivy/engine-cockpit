@@ -14,6 +14,7 @@ import org.primefaces.model.TreeNode;
 
 import ch.ivyteam.enginecockpit.commons.Feature;
 import ch.ivyteam.enginecockpit.commons.Property;
+import ch.ivyteam.ivy.application.app.Application;
 import ch.ivyteam.ivy.webservice.client.WebServiceClient;
 import jakarta.ws.rs.core.UriBuilder;
 
@@ -31,12 +32,16 @@ public class Webservice implements IService {
   private final Map<String, PortType> portTypeMap = new HashMap<>();
 
   public Webservice(WebServiceClient webservice) {
+    this(webservice, null);
+  }
+
+  public Webservice(WebServiceClient webservice, Application app) {
     name = webservice.name();
     description = webservice.description();
     wsdlUrl = webservice.wsdlUrl();
     var metas = webservice.metas();
     properties = webservice.properties().stream()
-        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault()))
+        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault(), app))
         .collect(Collectors.toList());
     password = properties.stream().filter(p -> Objects.equals(p.getName(), "password"))
         .map(Property::getValue).findFirst().orElse("");

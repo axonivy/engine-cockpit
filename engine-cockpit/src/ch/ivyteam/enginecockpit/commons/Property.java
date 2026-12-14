@@ -1,21 +1,30 @@
 package ch.ivyteam.enginecockpit.commons;
 
+import java.util.function.Function;
+import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import ch.ivyteam.ivy.application.app.Application;
+import ch.ivyteam.ivy.application.config.Config;
 import ch.ivyteam.ivy.application.config.Meta;
 import ch.ivyteam.ivy.configuration.restricted.ConfigValueFormat;
 
 public class Property {
+  private static final Pattern IVY_VARIABLE = Pattern.compile("\\$\\{ivy\\.var\\.([^{}]+)}");
+
   private String name;
   private String value;
-  private boolean sensitive;
+  private String variableName = null;
+  private boolean sensitive = false;
   private boolean isDefault;
 
-  public Property() {}
+  public Property() {
+  }
 
   public Property(String name, String value) {
-    this(name, value, null, false);
+    this(name, value, (Meta) null, false);
   }
 
   public Property(String name, String value, boolean isDefault) {
@@ -25,10 +34,37 @@ public class Property {
   }
 
   public Property(String name, String value, Meta meta, boolean isDefault) {
+    this(name, value, meta, isDefault, (Application) null);
+  }
+
+  public Property(String name, String value, Meta meta, boolean isDefault, Application app) {
+    this(name, value, meta, isDefault,
+        app == null ? null : variableName -> variableMeta(app, variableName));
+  }
+
+  Property(String name, String value, Meta meta, boolean isDefault, Function<String, Meta> variableMeta) {
     this.name = name;
     this.value = value;
     this.isDefault = isDefault;
-    this.sensitive = meta != null ? meta.format() == ConfigValueFormat.PASSWORD : false;
+
+    if (meta != null) {
+      this.sensitive = meta.format() == ConfigValueFormat.PASSWORD;
+      if (meta.format() == ConfigValueFormat.EXPRESSION) {
+        var matcher = IVY_VARIABLE.matcher(meta.defaultValue());
+        if (matcher.matches()) {
+          variableName = matcher.group(1);
+        }
+      }
+      if (isDynamic() && variableMeta != null) {
+        var variable = variableMeta.apply(variableName);
+        sensitive |= variable != null && variable.format() == ConfigValueFormat.PASSWORD;
+      }
+    }
+  }
+
+  private static Meta variableMeta(Application app, String variableName) {
+    var variable = Config.of(app).get("Variables." + variableName);
+    return variable == null ? null : variable.meta();
   }
 
   public String getName() {
@@ -57,6 +93,32 @@ public class Property {
 
   public boolean isDefault() {
     return isDefault;
+  }
+
+  public boolean isDynamic() {
+    return variableName != null;
+  }
+
+  public String getVariableName() {
+    return variableName;
+  }
+
+  public String getVariableReference() {
+    return isDynamic() ? "${ivy.var." + variableName + "}" : "";
+  }
+
+  public String getDisplayValue() {
+    if (isDynamic()) {
+      return getVariableReference();
+    }
+    return sensitive ? "*****" : value;
+  }
+
+  public String getResolvedValue() {
+    if (!isDynamic()) {
+      return null;
+    }
+    return sensitive ? "*****" : value;
   }
 
   @Override

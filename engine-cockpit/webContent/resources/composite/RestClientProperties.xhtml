@@ -42,7 +42,8 @@
         <h:outputText value="#{property.name}" styleClass="restclient-property-name" />
       </p:column>
       <p:column headerText="#{ivy.cm.co('/common/Value')}">
-        <h:outputText value="#{property.sensitive ? '*****' : property.value}" styleClass="restclient-property-value" />
+        <h:outputText value="#{property.displayValue}" title="#{property.resolvedValue}"
+          styleClass="restclient-property-value" />
       </p:column>
       <p:column styleClass="table-btn-2">
         <f:facet name="header">

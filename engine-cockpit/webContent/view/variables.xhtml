@@ -3,6 +3,11 @@
   xmlns:ic="http://ivyteam.ch/jsf/component" xmlns:p="primefaces"
   xmlns:pe="primefaces.extensions" xmlns:cc="jakarta.faces.composite/composite">
 <h:body>
+  <f:metadata>
+    <f:viewParam name="app" value="#{variableBean.applicationName}" />
+    <f:viewParam name="variable" value="#{variableBean.variableName}" />
+  </f:metadata>
+
   <ui:composition template="../includes/template/template.xhtml">
   
     <ui:define name="head">
