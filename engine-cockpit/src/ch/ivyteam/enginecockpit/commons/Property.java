@@ -50,7 +50,7 @@ public class Property {
 
     if (meta != null) {
       this.sensitive = meta.format() == ConfigValueFormat.PASSWORD;
-      this.deprecated = isDeprecated(meta);
+      this.deprecated = meta.deprecated();
       if (meta.format() == ConfigValueFormat.EXPRESSION) {
         var matcher = IVY_VARIABLE.matcher(meta.defaultValue());
         if (matcher.matches()) {
@@ -60,29 +60,6 @@ public class Property {
       if (isDynamic() && variableMeta != null) {
         var variable = variableMeta.apply(variableName);
         sensitive |= variable != null && variable.format() == ConfigValueFormat.PASSWORD;
-      }
-    }
-  }
-
-  private static boolean isDeprecated(Meta meta) {
-    try {
-      // The deprecated metadata flag is being introduced in the core API. Keep the cockpit
-      // compatible with engines that do not yet expose it.
-      var deprecated = metadataFlagMethod(meta);
-      return deprecated == null ? false : (boolean) deprecated.invoke(meta);
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Could not read deprecated metadata", e);
-    }
-  }
-
-  private static java.lang.reflect.Method metadataFlagMethod(Meta meta) {
-    try {
-      return Meta.class.getMethod("deprecated");
-    } catch (NoSuchMethodException _) {
-      try {
-        return meta.getClass().getMethod("deprecated");
-      } catch (NoSuchMethodException _) {
-        return null;
       }
     }
   }
