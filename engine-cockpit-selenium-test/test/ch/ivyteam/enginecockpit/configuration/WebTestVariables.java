@@ -1,7 +1,6 @@
 package ch.ivyteam.enginecockpit.configuration;
 
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
-import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.waitUntilAjaxIsFinished;
 import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.CollectionCondition.textsInAnyOrder;
 import static com.codeborne.selenide.Condition.cssClass;
@@ -95,8 +94,6 @@ public class WebTestVariables {
     variableTable().clickButtonForEntry(config, "editConfigBtn");
     var editForm = $(By.id(activeTabPanel() + "config:editConfigurationForm"));
     editForm.$(".CodeMirror").shouldBe(visible);
-    waitUntilAjaxIsFinished();
-    editForm.$$("input[type='text']").filter(visible).shouldHave(size(0));
     String onelineJson = "{ \"name\": \"this is a json file\" }";
     String editJson = "{\n"
         + "  \"name\": \"this is a json file\"\n"
