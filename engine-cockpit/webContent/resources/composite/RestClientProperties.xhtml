@@ -39,11 +39,13 @@
     
     <p:dataTable value="#{restClientDetailBean.restClient.properties}" var="property" id="restClientPropertiesTable">
       <p:column headerText="#{ivy.cm.co('/common/Property')}">
-        <h:outputText value="#{property.name}" styleClass="restclient-property-name" />
+        <h:outputText value="#{property.name}" styleClass="restclient-property-name"
+          style="#{property.deprecated ? 'text-decoration: line-through;' : ''}" />
       </p:column>
       <p:column headerText="#{ivy.cm.co('/common/Value')}">
         <h:outputText value="#{property.displayValue}" title="#{property.resolvedValue}"
-          styleClass="restclient-property-value" />
+          styleClass="restclient-property-value"
+          style="#{property.deprecated ? 'text-decoration: line-through;' : ''}" />
       </p:column>
       <p:column styleClass="table-btn-2">
         <f:facet name="header">
