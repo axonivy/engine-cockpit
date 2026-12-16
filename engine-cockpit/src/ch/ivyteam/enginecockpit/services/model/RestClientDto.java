@@ -42,8 +42,11 @@ public class RestClientDto implements IService {
     properties = client.properties().stream()
         .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault(), app))
         .collect(Collectors.toList());
-    password = properties.stream().filter(p -> "password".equalsIgnoreCase(p.getName()))
-        .map(Property::getValue).findFirst().orElse("");
+    var passwordProperty = properties.stream().filter(p -> "password".equalsIgnoreCase(p.getName()))
+        .findFirst();
+    password = passwordProperty
+        .map(property -> property.isDynamic() ? property.getVariableReference() : property.getValue())
+        .orElse("");
     username = properties.stream().filter(p -> "username".equalsIgnoreCase(p.getName()))
         .map(Property::getValue).findFirst().orElse("");
     originalUsername = username;
@@ -99,9 +102,25 @@ public class RestClientDto implements IService {
     return username;
   }
 
+  public boolean isUsernameDynamic() {
+    return isDynamicProperty("username");
+  }
+
   @Override
   public String getPassword() {
     return password;
+  }
+
+  public boolean isPasswordDynamic() {
+    return isDynamicProperty("password");
+  }
+
+  private boolean isDynamicProperty(String name) {
+    return properties.stream()
+        .filter(property -> name.equalsIgnoreCase(property.getName()))
+        .findFirst()
+        .map(Property::isDynamic)
+        .orElse(false);
   }
 
   @Override

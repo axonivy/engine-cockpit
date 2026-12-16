@@ -53,12 +53,12 @@
 
       <p:outputLabel for="username" value="#{ivy.cm.co('/common/Username')}" />
       <p:inputText id="username" value="#{restClientDetailBean.restClient.username}"
-        disabled="#{empty restClientDetailBean.restClient.authType}" />
+        disabled="#{empty restClientDetailBean.restClient.authType or restClientDetailBean.restClient.usernameDynamic}" />
 
       <p:outputLabel for="password" value="#{ivy.cm.co('/common/Password')}" />
       <p:password id="password"
         value="#{restClientDetailBean.restClient.password}"
-        disabled="#{empty restClientDetailBean.restClient.authType}"
+        disabled="#{empty restClientDetailBean.restClient.authType or restClientDetailBean.restClient.passwordDynamic}"
         promptLabel="#{ivy.cm.co('/common/PleaseEnterPassword')}"
         goodLabel="#{ivy.cm.co('/common/Good')}"
         weakLabel="#{ivy.cm.co('/common/Weak')}"
