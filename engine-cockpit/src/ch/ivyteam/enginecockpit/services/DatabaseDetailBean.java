@@ -17,6 +17,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import ch.ivyteam.db.jdbc.DatabaseConnectionConfiguration;
 import ch.ivyteam.db.jdbc.DatabaseUtil;
 import ch.ivyteam.db.jdbc.JdbcDriver;
+import ch.ivyteam.enginecockpit.application.model.Application;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.enginecockpit.commons.ResponseHelper;
 import ch.ivyteam.enginecockpit.monitor.mbeans.ivy.DatabaseMonitor;
@@ -97,7 +98,7 @@ public class DatabaseDetailBean extends HelpServices implements IConnectionTestR
       return;
     }
 
-    database = new DatabaseDto(db);
+    database = new DatabaseDto(db, new Application(app));
     var externalDb = IExternalDatabaseManager.instance()
         .getExternalDatabaseApplicationContext(app)
         .getExternalDatabase(db.name());

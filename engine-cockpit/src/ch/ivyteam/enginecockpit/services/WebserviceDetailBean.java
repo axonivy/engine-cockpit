@@ -17,6 +17,7 @@ import javax.ws.rs.client.Entity;
 import org.apache.commons.lang.text.StrSubstitutor;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
+import ch.ivyteam.enginecockpit.application.model.Application;
 import ch.ivyteam.enginecockpit.commons.Feature;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.enginecockpit.commons.ResponseHelper;
@@ -118,7 +119,7 @@ public class WebserviceDetailBean extends HelpServices implements IConnectionTes
       ResponseHelper.notFound("Web service '" + webserviceId + "' not found");
       return;
     }
-    webservice = new Webservice(ws);
+    webservice = new Webservice(ws, new Application(app));
   }
 
   public Webservice getWebservice() {

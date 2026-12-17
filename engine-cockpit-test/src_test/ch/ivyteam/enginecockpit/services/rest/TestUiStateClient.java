@@ -72,7 +72,10 @@ class TestUiStateClient {
 
   @Test
   void modifyRestDto() {
-    var restClient = RestClient.create("").toRestClient();
+    var restClient = RestClient.create("")
+        .property("username", "admin")
+        .property("password", "old-password")
+        .toRestClient();
     var client = new UiStateClient(restClient);
     var dto = new RestClientDto(restClient);
     dto.setUrl("https://url.com");
@@ -84,6 +87,34 @@ class TestUiStateClient {
     assertThat(getPropertyValue(uiStateClient, "username")).isEqualTo("Fritz");
     assertThat(getPropertyValue(uiStateClient, "password")).isEqualTo("password");
     assertThat(uiStateClient.uri()).isEqualTo("https://url.com");
+  }
+
+  @Test
+  void modifyRestDto_withUntouchedCredentials_doesNotAddProperties() {
+    var restClient = RestClient.create("").toRestClient();
+    var dto = new RestClientDto(restClient);
+    dto.setUsername("");
+    dto.setPassword("");
+
+    var client = new UiStateClient(restClient).setUiState(dto).toClient();
+
+    assertThat(client.properties()).isEmpty();
+  }
+
+  @Test
+  void modifyRestDto_preservesDynamicCredentials() {
+    var usernameExpression = "${ivy.var.jiraConnector.Username}";
+    var passwordExpression = "${ivy.var.jiraConnector.Password}";
+    var restClient = RestClient.create("")
+        .property("username", usernameExpression)
+        .property("password", passwordExpression)
+        .toRestClient();
+    var dto = new RestClientDto(restClient);
+
+    var client = new UiStateClient(restClient).setUiState(dto).toClient();
+
+    assertThat(getPropertyValue(client, "username")).isEqualTo(usernameExpression);
+    assertThat(getPropertyValue(client, "password")).isEqualTo(passwordExpression);
   }
 
   private String getPropertyValueTime(RestClient client, String key) {

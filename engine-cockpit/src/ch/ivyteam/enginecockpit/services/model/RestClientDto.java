@@ -11,6 +11,7 @@ import javax.ws.rs.core.UriBuilder;
 
 import org.apache.commons.lang3.StringUtils;
 
+import ch.ivyteam.enginecockpit.application.model.Application;
 import ch.ivyteam.enginecockpit.commons.Feature;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.ivy.rest.client.RestClient;
@@ -24,28 +25,39 @@ public class RestClientDto implements IService {
   private final List<Property> properties;
   private String password;
   private String username;
+  private final String originalUsername;
   private final List<Feature> features;
   private final UUID uniqueId;
+  private boolean usernameChanged;
   private boolean passwordChanged;
   private final Map<String, Object> connectionProps;
 
   public RestClientDto(RestClient client) {
+    this(client, null);
+  }
+
+  public RestClientDto(RestClient client, Application app) {
     name = client.name();
     url = client.uri();
     description = client.description();
     uniqueId = client.uniqueId();
     var metas = client.metas();
     properties = client.properties().stream()
-        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault()))
+        .map(p -> new Property(p.key(), p.value(), metas.get(p.key()), p.isDefault(), app))
         .collect(Collectors.toList());
-    password = properties.stream().filter(p -> Objects.equals(p.getName(), "password"))
+    var passwordProperty = properties.stream().filter(p -> "password".equalsIgnoreCase(p.getName()))
+        .findFirst();
+    password = passwordProperty
+        .map(property -> property.isDynamic() ? property.getVariableReference() : property.getValue())
+        .orElse("");
+    username = properties.stream().filter(p -> "username".equalsIgnoreCase(p.getName()))
         .map(Property::getValue).findFirst().orElse("");
-    username = properties.stream().filter(p -> Objects.equals(p.getName(), "username"))
-        .map(Property::getValue).findFirst().orElse("");
+    originalUsername = username;
     features = client.features().stream()
         .map(f -> new Feature(f.clazz(), f.isDefault()))
         .collect(Collectors.toList());
     passwordChanged = false;
+    usernameChanged = false;
     var propMap = new HashMap<String, String>();
     for (ch.ivyteam.ivy.rest.client.RestClientProperty prop : client.properties()) {
       propMap.put(prop.key(), prop.value());
@@ -93,14 +105,34 @@ public class RestClientDto implements IService {
     return username;
   }
 
+  public boolean isUsernameDynamic() {
+    return isDynamicProperty("username");
+  }
+
   @Override
   public String getPassword() {
     return password;
   }
 
+  public boolean isPasswordDynamic() {
+    return isDynamicProperty("password");
+  }
+
+  private boolean isDynamicProperty(String name) {
+    return properties.stream()
+        .filter(property -> name.equalsIgnoreCase(property.getName()))
+        .findFirst()
+        .map(Property::isDynamic)
+        .orElse(false);
+  }
+
   @Override
   public boolean passwordChanged() {
     return passwordChanged;
+  }
+
+  public boolean usernameChanged() {
+    return usernameChanged;
   }
 
   public List<Property> getProperties() {
@@ -124,5 +156,6 @@ public class RestClientDto implements IService {
 
   public void setUsername(String username) {
     this.username = username;
+    usernameChanged = !Objects.equals(originalUsername, username);
   }
 }

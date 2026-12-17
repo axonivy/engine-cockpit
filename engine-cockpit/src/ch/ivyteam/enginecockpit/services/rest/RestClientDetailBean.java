@@ -12,6 +12,7 @@ import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang.text.StrSubstitutor;
 
+import ch.ivyteam.enginecockpit.application.model.Application;
 import ch.ivyteam.enginecockpit.commons.Feature;
 import ch.ivyteam.enginecockpit.commons.Property;
 import ch.ivyteam.enginecockpit.commons.ResponseHelper;
@@ -117,7 +118,7 @@ public class RestClientDetailBean extends HelpServices implements IConnectionTes
   }
 
   private void loadRestClient() {
-    this.restClient = new RestClientDto(findRestClient());
+    this.restClient = new RestClientDto(findRestClient(), new Application(app));
   }
 
   private RestClient findRestClient() {
