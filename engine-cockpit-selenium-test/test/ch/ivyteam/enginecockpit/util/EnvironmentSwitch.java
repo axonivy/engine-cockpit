@@ -7,6 +7,9 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
 
+import org.openqa.selenium.By;
+
+import com.axonivy.ivy.webtest.primeui.PrimeUi;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
 
@@ -17,26 +20,26 @@ public class EnvironmentSwitch {
     if (getEnv().getText().equals(env)) {
       return;
     }
-    clickOnEnvSwitch();
-    $(getEnvId() + "_items").findAll("li").find(text(env)).click();
+    PrimeUi.selectOne(By.id(getEnvId())).selectItemByLabel(env);
+    getEnv().shouldHave(text(env));
   }
 
   public static SelenideElement getEnv() {
-    return $(getEnvId() + "_label").shouldBe(visible);
+    return $(escapeSelector(getEnvId()) + "_label").shouldBe(visible);
   }
 
   public static ElementsCollection getAvailableEnvs() {
     clickOnEnvSwitch();
-    return $(getEnvId() + "_items").findAll("li");
+    return $(escapeSelector(getEnvId()) + "_items").findAll("li");
   }
 
   private static void clickOnEnvSwitch() {
-    $(getEnvId()).shouldBe(visible, enabled).scrollIntoView("{block: \"center\", inline: \"center\"}")
+    $(escapeSelector(getEnvId())).shouldBe(visible, enabled).scrollIntoView("{block: \"center\", inline: \"center\"}")
             .click();
-    $(getEnvId() + "_items").shouldBe(visible);
+    $(escapeSelector(getEnvId()) + "_items").shouldBe(visible);
   }
 
   private static String getEnvId() {
-    return escapeSelector($$(ENV_SWITCH).find(visible).getAttribute("id"));
+    return $$(ENV_SWITCH).find(visible).getAttribute("id");
   }
 }
