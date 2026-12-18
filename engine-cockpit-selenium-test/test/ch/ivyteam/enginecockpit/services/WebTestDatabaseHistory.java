@@ -16,6 +16,7 @@ import org.openqa.selenium.By;
 import com.axonivy.ivy.webtest.IvyWebTest;
 
 import ch.ivyteam.enginecockpit.util.EngineCockpitUtil;
+import ch.ivyteam.enginecockpit.util.EnvironmentSwitch;
 import ch.ivyteam.enginecockpit.util.Navigation;
 import ch.ivyteam.enginecockpit.util.Tab;
 import ch.ivyteam.enginecockpit.util.Table;
@@ -29,6 +30,7 @@ class WebTestDatabaseHistory {
     login();
     Navigation.toDatabases();
     Tab.APP.switchToTab("test");
+    EnvironmentSwitch.switchToEnv("Default");
     Navigation.toDatabaseDetail("realdb");
   }
 

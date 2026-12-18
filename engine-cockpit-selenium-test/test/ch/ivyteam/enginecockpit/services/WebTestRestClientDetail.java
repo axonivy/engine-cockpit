@@ -21,6 +21,7 @@ import com.axonivy.ivy.webtest.primeui.PrimeUi;
 import com.codeborne.selenide.Selenide;
 
 import ch.ivyteam.enginecockpit.util.EngineCockpitUtil;
+import ch.ivyteam.enginecockpit.util.EnvironmentSwitch;
 import ch.ivyteam.enginecockpit.util.Navigation;
 import ch.ivyteam.enginecockpit.util.Tab;
 
@@ -37,6 +38,7 @@ class WebTestRestClientDetail {
     login();
     Navigation.toRestClients();
     Tab.APP.switchToDefault();
+    EnvironmentSwitch.switchToEnv("Default");
     Navigation.toRestClientDetail(RESTCLIENT_NAME);
   }
 
