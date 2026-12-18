@@ -57,9 +57,11 @@ public class OsBean {
       memoryMonitor.addInfoValue(format("Container %4d of %4d (%.1f)",
           memoryContainerUsed(), memoryContainerLimit(), memoryContainerUsage()));
     }
-    memoryMonitor.addInfoValue(format("JVM Heap %4d of %4d", memoryJvmUsed(), memoryJvmMax()));
+    memoryMonitor.addInfoValue(format("JVM Heap used %4d", memoryJvmUsed()));
+    memoryMonitor.addInfoValue(format("Process resident memory %4d", memoryProcessResident()));
 
-    memoryMonitor.addSeries(Series.build(memoryJvmMax(), "JVM max heap").smoothLine().toSeries());
+    memoryMonitor.addSeries(
+        Series.build(memoryProcessResident(), "Process resident memory").smoothLine().toSeries());
     memoryMonitor.addSeries(Series.build(memoryJvmUsed(), "JVM Heap").fill().smoothLine().toSeries());
     if (containerMemoryLimited) {
       memoryMonitor.addSeries(
@@ -172,17 +174,15 @@ public class OsBean {
     return ValueProvider.percentage(ValueProvider.quotient(memoryContainerUsed(), memoryContainerLimit()));
   }
 
+  private ValueProvider memoryProcessResident() {
+    return value(() -> SystemHardware.current().processResidentMemory(), Unit.BYTES);
+  }
+
   private ValueProvider memoryJvmUsed() {
-    return value(this::jvmHeapUsed, Unit.BYTES);
-  }
-
-  private long jvmHeapUsed() {
-    MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
-    return memory.getHeapMemoryUsage().getUsed();
-  }
-
-  private ValueProvider memoryJvmMax() {
-    return value(Runtime.getRuntime()::maxMemory, Unit.BYTES);
+    return value(() -> {
+      MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
+      return memory.getHeapMemoryUsage().getUsed();
+    }, Unit.BYTES);
   }
 
   private ValueProvider networkSend() {
