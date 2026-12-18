@@ -10,6 +10,7 @@ import oshi.hardware.GlobalMemory;
 import oshi.hardware.HWDiskStore;
 import oshi.hardware.HardwareAbstractionLayer;
 import oshi.hardware.NetworkIF;
+import oshi.software.os.OperatingSystem;
 
 @ManagedBean
 @RequestScoped
@@ -18,6 +19,7 @@ public class SystemHardware {
   private static final HardwareAbstractionLayer HARDWARE;
   private static final GlobalMemory MEMORY;
   private static final CentralProcessor PROCESSOR;
+  private static final OperatingSystem OPERATING_SYSTEM;
   private final long ioWriteTotal;
   private final long ioReadTotal;
   private final long networkReceiveTotal;
@@ -28,9 +30,11 @@ public class SystemHardware {
   private final int processorPhysicalCount;
 
   static {
-    HARDWARE = new SystemInfo().getHardware();
+    var systemInfo = new SystemInfo();
+    HARDWARE = systemInfo.getHardware();
     MEMORY = HARDWARE.getMemory();
     PROCESSOR = HARDWARE.getProcessor();
+    OPERATING_SYSTEM = systemInfo.getOperatingSystem();
   }
 
   public SystemHardware() {
@@ -73,6 +77,10 @@ public class SystemHardware {
 
   long memoryTotal() {
     return memoryTotal;
+  }
+
+  long processResidentMemory() {
+    return OPERATING_SYSTEM.getCurrentProcess().getResidentMemory();
   }
 
   int processorLogicalCount() {

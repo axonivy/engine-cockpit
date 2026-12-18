@@ -6,6 +6,8 @@ import static ch.ivyteam.enginecockpit.monitor.value.ValueProvider.format;
 import static ch.ivyteam.enginecockpit.monitor.value.ValueProvider.percentage;
 import static ch.ivyteam.enginecockpit.monitor.value.ValueProvider.value;
 
+import com.sun.management.OperatingSystemMXBean;
+
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
 import java.util.function.DoubleSupplier;
@@ -21,7 +23,7 @@ import ch.ivyteam.enginecockpit.monitor.value.ValueProvider;
 @ManagedBean
 @ViewScoped
 public class OsBean {
-  private final Monitor memoryMonitor = Monitor.build().name("Memory").icon("analytics-board-graph-line")
+  private final Monitor memoryMonitor = Monitor.build().name("OS Memory").icon("analytics-board-graph-line")
       .yAxisLabel("Memory").reverseColors().toMonitor();
   private final Monitor cpuMonitor = Monitor.build().name("CPU Load").icon("computer-chip").yAxisLabel("Load")
       .toMonitor();
@@ -29,6 +31,7 @@ public class OsBean {
       .yAxisLabel("Send / Recv").toMonitor();
   private final Monitor ioMonitor = Monitor.build().name("IO").icon("cd").yAxisLabel("Read / Write").toMonitor();
 
+  private final OperatingSystemMXBean osMxBean = extendedOperatingSystemMxBean();
   private long[] oldTicks;
   private double cpuLoad;
 
@@ -48,11 +51,26 @@ public class OsBean {
 
   private void setupMemoryMonitor() {
     memoryMonitor.addInfoValue(format("%4d of %4d (%.1f)", memoryUsed(), memoryMax(), memoryUsage()));
-    memoryMonitor.addInfoValue(format("JVM %4d of %4d", memoryJvmUsed(), memoryJvmMax()));
-    memoryMonitor.addSeries(Series.build(memoryJvmMax(), "Jvm max memory").smoothLine().toSeries());
-    memoryMonitor.addSeries(Series.build(memoryJvmUsed(), "Jvm memory usage").fill().smoothLine().toSeries());
-    memoryMonitor.addSeries(Series.build(memoryUsed(), "Memory usage").fill().smoothLine().toSeries());
 
+    boolean containerMemoryLimited = hasContainerMemoryLimit();
+    if (containerMemoryLimited) {
+      memoryMonitor.addInfoValue(format("Container %4d of %4d (%.1f)",
+          memoryContainerUsed(), memoryContainerLimit(), memoryContainerUsage()));
+    }
+    memoryMonitor.addInfoValue(format("JVM Heap used %4d", memoryJvmUsed()));
+    memoryMonitor.addInfoValue(format("Process resident memory %4d", memoryProcessResident()));
+
+    memoryMonitor.addSeries(
+        Series.build(memoryProcessResident(), "Process resident memory").smoothLine().toSeries());
+    memoryMonitor.addSeries(Series.build(memoryJvmUsed(), "JVM Heap").fill().smoothLine().toSeries());
+    if (containerMemoryLimited) {
+      memoryMonitor.addSeries(
+          Series.build(memoryContainerUsed(), "Container memory usage").fill().smoothLine().toSeries(), 3);
+      memoryMonitor.addSeries(
+          Series.build(memoryContainerLimit(), "Container memory limit").smoothLine().toSeries(), 4);
+    }
+    memoryMonitor.addSeries(
+        Series.build(memoryUsed(), "OS Memory usage").fill().smoothLine().toSeries(), 2);
   }
 
   private void setupNetworkMonitor() {
@@ -126,18 +144,45 @@ public class OsBean {
     return ValueProvider.percentage(ValueProvider.quotient(memoryUsed(), memoryMax()));
   }
 
+  private boolean hasContainerMemoryLimit() {
+    if (osMxBean == null) {
+      return false;
+    }
+    var containerTotal = osMxBean.getTotalMemorySize();
+    var osTotal = SystemHardware.current().memoryTotal();
+    return containerTotal > 0 && osTotal > 0 && containerTotal != osTotal;
+  }
+
+  private static OperatingSystemMXBean extendedOperatingSystemMxBean() {
+    var osMxBean = ManagementFactory.getOperatingSystemMXBean();
+    return osMxBean instanceof OperatingSystemMXBean extended ? extended : null;
+  }
+
+  private ValueProvider memoryContainerLimit() {
+    return value(osMxBean::getTotalMemorySize, Unit.BYTES);
+  }
+
+  private ValueProvider memoryContainerFree() {
+    return value(osMxBean::getFreeMemorySize, Unit.BYTES);
+  }
+
+  private ValueProvider memoryContainerUsed() {
+    return difference(memoryContainerLimit(), memoryContainerFree());
+  }
+
+  private ValueProvider memoryContainerUsage() {
+    return ValueProvider.percentage(ValueProvider.quotient(memoryContainerUsed(), memoryContainerLimit()));
+  }
+
+  private ValueProvider memoryProcessResident() {
+    return value(() -> SystemHardware.current().processResidentMemory(), Unit.BYTES);
+  }
+
   private ValueProvider memoryJvmUsed() {
-    return value(this::jvmUsed, Unit.BYTES);
-  }
-
-  private long jvmUsed() {
-    // return Runtime.getRuntime().totalMemory();
-    MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
-    return memory.getHeapMemoryUsage().getCommitted() + memory.getNonHeapMemoryUsage().getCommitted();
-  }
-
-  private ValueProvider memoryJvmMax() {
-    return value(Runtime.getRuntime()::maxMemory, Unit.BYTES);
+    return value(() -> {
+      MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
+      return memory.getHeapMemoryUsage().getUsed();
+    }, Unit.BYTES);
   }
 
   private ValueProvider networkSend() {
