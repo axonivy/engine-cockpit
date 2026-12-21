@@ -22,9 +22,10 @@ public class Deadlock {
     try {
       if (count == 0) {
         Thread.sleep(5000);
-        other.monitor(++count);
+        other.monitor(count + 1);
       }
-    } catch (InterruptedException _) {}
+    } catch (InterruptedException _) {
+    }
   }
 
   private void reentrantLock(int count) {
@@ -32,9 +33,10 @@ public class Deadlock {
     try {
       if (count == 0) {
         Thread.sleep(5000);
-        other.reentrantLock(++count);
+        other.reentrantLock(count + 1);
       }
-    } catch (InterruptedException _) {} finally {
+    } catch (InterruptedException _) {
+    } finally {
       lock.unlock();
     }
   }
