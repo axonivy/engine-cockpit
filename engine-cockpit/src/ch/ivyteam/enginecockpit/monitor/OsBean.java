@@ -9,9 +9,9 @@ import static ch.ivyteam.ivy.environment.Ivy.cm;
 import static java.lang.String.join;
 import static org.apache.commons.lang3.StringUtils.SPACE;
 
+import com.sun.management.OperatingSystemMXBean;
 import java.io.Serializable;
 import java.lang.management.ManagementFactory;
-import java.lang.management.MemoryMXBean;
 import java.util.function.DoubleSupplier;
 
 import jakarta.annotation.PostConstruct;
@@ -30,7 +30,7 @@ public class OsBean implements Serializable {
   @Inject
   private SystemHardware systemHardware;
 
-  private final Monitor memoryMonitor = Monitor.build().name(cm().co("/monitor/Memory"))
+  private final Monitor memoryMonitor = Monitor.build().name("OS Memory")
       .icon("ti ti-chart-line")
       .yAxisLabel(cm().co("/monitor/Memory"))
       .reverseColors()
@@ -48,6 +48,7 @@ public class OsBean implements Serializable {
       .yAxisLabel(cm().co("/monitor/ReadWrite"))
       .toMonitor();
 
+  private final OperatingSystemMXBean osMxBean = extendedOperatingSystemMxBean();
   private long[] oldTicks;
   private double cpuLoad;
 
@@ -69,14 +70,23 @@ public class OsBean implements Serializable {
   }
 
   private void setupMemoryMonitor() {
-    var memoryOf = "%4d " + cm().co("/monitor/Of") + " %4d (%.1f)";
-    var jvmOf = "JVM %4d " + cm().co("/monitor/Of") + " %4d";
+    var memoryOf = "%4d of %4d (%.1f)";
     memoryMonitor.addInfoValue(format(memoryOf, memoryUsed(), memoryMax(), memoryUsage()));
-    memoryMonitor.addInfoValue(format(jvmOf, memoryJvmUsed(), memoryJvmMax()));
-    memoryMonitor.addSeries(Series.build(memoryJvmMax(), cm().co("/monitor/JVMMaxMemory")).smoothLine().toSeries());
-    memoryMonitor.addSeries(Series.build(memoryJvmUsed(), cm().co("/monitor/JVMMemoryUsage")).fill().smoothLine().toSeries());
-    memoryMonitor.addSeries(Series.build(memoryUsed(), cm().co("/monitor/MemoryUsage")).fill().smoothLine().toSeries());
 
+    boolean containerMemoryLimited = hasContainerMemoryLimit();
+    if (containerMemoryLimited) {
+      memoryMonitor.addInfoValue(format("Container %4d of %4d (%.1f)",
+          memoryContainerUsed(), memoryContainerLimit(), memoryContainerUsage()));
+    }
+    memoryMonitor.addInfoValue(format("Engine %4d", engineUsed()));
+
+    memoryMonitor.addSeries(Series.build(engineUsed(), "Engine memory usage").smoothLine().toSeries());
+    if (containerMemoryLimited) {
+      memoryMonitor.addSeries(
+          Series.build(memoryContainerUsed(), "Container memory usage").fill().smoothLine().toSeries(), 3);
+    }
+    memoryMonitor.addSeries(
+        Series.build(memoryUsed(), "OS memory usage").fill().smoothLine().toSeries(), 2);
   }
 
   private void setupNetworkMonitor() {
@@ -153,18 +163,39 @@ public class OsBean implements Serializable {
     return ValueProvider.percentage(ValueProvider.quotient(memoryUsed(), memoryMax()));
   }
 
-  private ValueProvider memoryJvmUsed() {
-    return value(this::jvmUsed, Unit.BYTES);
+  private boolean hasContainerMemoryLimit() {
+    if (osMxBean == null) {
+      return false;
+    }
+    var containerTotal = osMxBean.getTotalMemorySize();
+    var osTotal = systemHardware.memoryTotal();
+    return containerTotal > 0 && osTotal > 0
+        && osTotal - containerTotal > osTotal / 50;
   }
 
-  private long jvmUsed() {
-    // return Runtime.getRuntime().totalMemory();
-    MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
-    return memory.getHeapMemoryUsage().getCommitted() + memory.getNonHeapMemoryUsage().getCommitted();
+  private static OperatingSystemMXBean extendedOperatingSystemMxBean() {
+    var osMxBean = ManagementFactory.getOperatingSystemMXBean();
+    return osMxBean instanceof OperatingSystemMXBean extended ? extended : null;
   }
 
-  private ValueProvider memoryJvmMax() {
-    return value(Runtime.getRuntime()::maxMemory, Unit.BYTES);
+  private ValueProvider memoryContainerLimit() {
+    return value(osMxBean::getTotalMemorySize, Unit.BYTES);
+  }
+
+  private ValueProvider memoryContainerFree() {
+    return value(osMxBean::getFreeMemorySize, Unit.BYTES);
+  }
+
+  private ValueProvider memoryContainerUsed() {
+    return difference(memoryContainerLimit(), memoryContainerFree());
+  }
+
+  private ValueProvider memoryContainerUsage() {
+    return ValueProvider.percentage(ValueProvider.quotient(memoryContainerUsed(), memoryContainerLimit()));
+  }
+
+  private ValueProvider engineUsed() {
+    return value(() -> systemHardware.processResidentMemory(), Unit.BYTES);
   }
 
   private ValueProvider networkSend() {
