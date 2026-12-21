@@ -9,7 +9,6 @@ import static ch.ivyteam.enginecockpit.monitor.value.ValueProvider.value;
 import com.sun.management.OperatingSystemMXBean;
 
 import java.lang.management.ManagementFactory;
-import java.lang.management.MemoryMXBean;
 import java.util.function.DoubleSupplier;
 
 import javax.faces.bean.ManagedBean;
@@ -57,20 +56,15 @@ public class OsBean {
       memoryMonitor.addInfoValue(format("Container %4d of %4d (%.1f)",
           memoryContainerUsed(), memoryContainerLimit(), memoryContainerUsage()));
     }
-    memoryMonitor.addInfoValue(format("JVM Heap used %4d", memoryJvmUsed()));
-    memoryMonitor.addInfoValue(format("Process resident memory %4d", memoryProcessResident()));
+    memoryMonitor.addInfoValue(format("Engine %4d", engineUsed()));
 
-    memoryMonitor.addSeries(
-        Series.build(memoryProcessResident(), "Process resident memory").smoothLine().toSeries());
-    memoryMonitor.addSeries(Series.build(memoryJvmUsed(), "JVM Heap").fill().smoothLine().toSeries());
+    memoryMonitor.addSeries(Series.build(engineUsed(), "Engine memory usage").smoothLine().toSeries());
     if (containerMemoryLimited) {
       memoryMonitor.addSeries(
           Series.build(memoryContainerUsed(), "Container memory usage").fill().smoothLine().toSeries(), 3);
-      memoryMonitor.addSeries(
-          Series.build(memoryContainerLimit(), "Container memory limit").smoothLine().toSeries(), 4);
     }
     memoryMonitor.addSeries(
-        Series.build(memoryUsed(), "OS Memory usage").fill().smoothLine().toSeries(), 2);
+        Series.build(memoryUsed(), "OS memory usage").fill().smoothLine().toSeries(), 2);
   }
 
   private void setupNetworkMonitor() {
@@ -150,7 +144,8 @@ public class OsBean {
     }
     var containerTotal = osMxBean.getTotalMemorySize();
     var osTotal = SystemHardware.current().memoryTotal();
-    return containerTotal > 0 && osTotal > 0 && containerTotal != osTotal;
+    return containerTotal > 0 && osTotal > 0
+        && osTotal - containerTotal > osTotal / 50;
   }
 
   private static OperatingSystemMXBean extendedOperatingSystemMxBean() {
@@ -174,15 +169,8 @@ public class OsBean {
     return ValueProvider.percentage(ValueProvider.quotient(memoryContainerUsed(), memoryContainerLimit()));
   }
 
-  private ValueProvider memoryProcessResident() {
+  private ValueProvider engineUsed() {
     return value(() -> SystemHardware.current().processResidentMemory(), Unit.BYTES);
-  }
-
-  private ValueProvider memoryJvmUsed() {
-    return value(() -> {
-      MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
-      return memory.getHeapMemoryUsage().getUsed();
-    }, Unit.BYTES);
   }
 
   private ValueProvider networkSend() {
