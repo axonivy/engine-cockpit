@@ -55,7 +55,7 @@ public final class SpanBean extends TreeView<Span> implements Serializable {
     var node = new DefaultTreeNode<>(
         new Span(span, trace.get().rootSpan().times().executionTime().toNanos(), depth),
         parentNode);
-    int nextDepth = ++depth;
+    int nextDepth = depth + 1;
     span.children().forEach(child -> buildTreeNode(child, node, nextDepth));
   }
 
@@ -68,13 +68,13 @@ public final class SpanBean extends TreeView<Span> implements Serializable {
   public List<SpanAttribute> getAttributes() {
     if (selected == null) {
       return SORTABLE_EMPTY_LIST;
-    } else {
-      return selected.attributes();
     }
+    return selected.attributes();
   }
 
   @Override
-  protected void filterNode(TreeNode<Span> node) {}
+  protected void filterNode(TreeNode<Span> node) {
+  }
 
   public String exportName(Span span) {
     return "> ".repeat(span.depth()) + span.getName();
