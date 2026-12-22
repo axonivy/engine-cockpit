@@ -47,7 +47,7 @@ public class Monitor {
   private final List<Series> series = new ArrayList<>();
   private final List<ValueProvider> infoValues = new ArrayList<>();
   private final List<String> labels = new ArrayList<>();
-  private final String[] fillColors = {"#607D8B", "#FFC107", "#FF5722"};
+  private final String[] fillColors = {"#607D8B", "#FFC107", "#FF5722", "#26A69A", "#8E24AA"};
 
   protected Monitor(MonitorInfo info) {
     this.info = info;
@@ -140,13 +140,17 @@ public class Monitor {
     chartData.addChartDataSet(mSeries.getSeries());
   }
 
+  public void addSeries(Series mSeries, int colorIndex) {
+    mSeries.setFillColor(getColor(colorIndex));
+    series.add(mSeries);
+    chartData.addChartDataSet(mSeries.getSeries());
+  }
+
   private String getColor(int i) {
-    i = i % fillColors.length;
-    if (info.reverseColors) {
-      return fillColors[fillColors.length - (i + 1)];
-    } else {
-      return fillColors[i];
+    if (info.reverseColors && i < 3) {
+      return fillColors[2 - i];
     }
+    return fillColors[i % fillColors.length];
   }
 
   public void removeSeries(Series mSeries) {
