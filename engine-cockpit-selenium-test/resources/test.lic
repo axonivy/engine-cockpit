@@ -1,10 +1,10 @@
 [Begin Licence]
 #Licence for AxonIvy Axon Ivy Engine (Standard Edition)
-#Mon Mar 30 11:46:26 CEST 2026
-licence.keyversion=axonivy/14000
-licence.number=XLSSE-19D3-E232-F77Z
+#Wed Dec 23 07:41:47 UTC 2026
+licence.keyversion=axonivy/15000
+licence.number=XLSSE-1A2A-1D96-102B
 licence.type=Standard Edition
-licence.valid.until=2027-11-03
+licence.valid.until=2034-11-08
 licencee.individual=www.axonivy.com
 licencee.organisation=Axon Ivy AG
 product.name=Axon Ivy Engine
@@ -13,5 +13,5 @@ server.sessions.limit=2
 server.users.limit=4
 [End Licence]
 [Begin Signature]
-MCwCFFEPN9iEDwwJT8lDuxvbmEso6lfAAhRe2+aYdSKaYWsi2KMUWE17cI947A==
+MC0CFQCWwL9T32T3+ZqsSc2hMxqLGCUu0AIUUleBe5fYS91KcvgFlA3JOUubO38=
 [End Signature]
