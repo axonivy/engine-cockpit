@@ -5,7 +5,6 @@
 <h:body>
   <f:metadata>
     <f:viewParam name="fileName" value="#{logBean.fileName}" />
-    <f:viewParam name="date" value="#{logBean.date}" />
     <f:viewAction action="#{logBean.onload}" />
   </f:metadata>
 
@@ -18,11 +17,6 @@
     </ui:define>
 
     <ui:define name="topbar-items">
-      <li class="topbar-item">
-        <a id="downloadAllLogs" href="#" onclick="PF('downloadModal').show();">
-          <i class="topbar-icon ti ti-download"></i>
-        </a>
-      </li>
       <cc:TopBarItem href="#{advisorBean.cockpitEngineGuideUrl}monitor.html#logs" />
     </ui:define>
 
@@ -31,46 +25,39 @@
         <p:autoUpdate />
       </p:growl>
       <div class="layout-dashboard">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <h:form id="logChooserForm">
-                <div class="flex align-items-center">
-                  <i class="pr-2 ti ti-file-text"></i>
-                  <h2 class="m-0">#{ivy.cm.co('/sidebar/Logs')}</h2>
-                  <p:calendar  id="calendar" styleClass="ml-auto" 
-                    inputStyle="width:100px;"
-                    value="#{logBean.localDate}"
-                    showOn="button" pattern="yyyy-MM-dd"
-                    maxdate="#{logBean.today}">
-                    <p:ajax event="dateSelect"
-                      listener="#{logBean.navigateDate}" />
-                  </p:calendar>
-
-                  <p:selectOneMenu id="logFiles" styleClass="ml-3"
-                    value="#{logBean.fileName}">
-                    <f:selectItems value="#{logBean.logs}" var="log"
-                      itemLabel="#{log.fileName} (#{log.size})"
-                      itemValue="#{log.fileName}" />
-                    <p:ajax event="change"
-                      listener="#{logBean.navigateFile}"/>
-                  </p:selectOneMenu>
+        <div class="grid">
+          <div class="col-12 xl:col-3">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title flex align-items-center">
+                  <i class="pr-2 ti ti-folder"></i>
+                  <h6 class="m-0">#{ivy.cm.co('/sidebar/Logs')}</h6>
                 </div>
+              </div>
+              <h:form id="logTreeForm">
+                <p:tree id="tree" value="#{logBean.tree}" var="node" selectionMode="single" styleClass="log-tree">
+                  <p:ajax event="select" listener="#{logBean.onSelect}" update=":logs" />
+                  <p:treeNode type="directory" expandedIcon="ti ti-folder-open" collapsedIcon="ti ti-folder" ariaLabel="#{node.name}">
+                    <h:outputText value="#{node.name}" />
+                  </p:treeNode>
+                  <p:treeNode type="file" icon="ti ti-file-text" ariaLabel="#{node.name}">
+                    <h:outputText value="#{node.name}" styleClass="log-file-name" />
+                    <h:outputText value="#{node.size}" styleClass="log-file-size" />
+                  </p:treeNode>
+                </p:tree>
               </h:form>
             </div>
           </div>
-
-          <h:panelGroup id="logs" layout="block" styleClass="grid">
-            <h:panelGroup styleClass="col-12" rendered="#{!logBean.getLogs().isEmpty()}">
-              <cc:LogView log="#{logBean.log}" id="logView" />
+          <div class="col-12 xl:col-9">
+            <h:panelGroup id="logs" layout="block" styleClass="card">
+              <h:panelGroup rendered="#{not empty logBean.log}">
+                <cc:LogView log="#{logBean.log}" id="logView" />
+              </h:panelGroup>
+              <p:staticMessage id="noLogsMessage" rendered="#{empty logBean.log}" severity="warn" detail="#{logBean.notFoundMessage}" />
             </h:panelGroup>
-            <h:outputText rendered="#{empty logBean.logs}">
-              <p:staticMessage id="noLogsMessage" severity="warn" detail="#{ivy.cm.co('/logs/NoLogMessage')} #{logBean.date}" />
-            </h:outputText>
-          </h:panelGroup>
+          </div>
         </div>
       </div>
-      <cc:DownloadDialog id="downloadDialog" bean="#{logBean}" title="#{ivy.cm.co('/logs/DownloadAllLogFiles')}" />
     </ui:define>
   </ui:composition>
 </h:body>

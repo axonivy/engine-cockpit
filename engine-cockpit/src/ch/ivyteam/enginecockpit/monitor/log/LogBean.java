@@ -1,39 +1,26 @@
 package ch.ivyteam.enginecockpit.monitor.log;
 
-import java.io.IOException;
 import java.io.Serializable;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.primefaces.model.DefaultStreamedContent;
-import org.primefaces.model.StreamedContent;
+import org.primefaces.PrimeFaces;
+import org.primefaces.event.NodeSelectEvent;
+import org.primefaces.model.TreeNode;
 
-import ch.ivyteam.enginecockpit.commons.ResponseHelper;
-import ch.ivyteam.enginecockpit.download.AllResourcesDownload;
-import ch.ivyteam.enginecockpit.util.DownloadUtil;
 import ch.ivyteam.ivy.environment.Ivy;
-import ch.ivyteam.ivy.log.provider.LogFileRepository;
-import ch.ivyteam.ivy.log.provider.LogFileZipper;
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
+import ch.ivyteam.ivy.log.provider.LogFolder;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
 @Named
 @ViewScoped
-public class LogBean implements AllResourcesDownload, Serializable {
+public class LogBean implements Serializable {
 
-  private List<LogView> logs;
-  private LocalDate date;
+  private static final String DEFAULT_LOG = "ivy.log";
 
   private String fileName;
-  private LogView logView;
+  private TreeNode<LogNode> tree;
+  private LogView log;
 
   public void setFileName(String fileName) {
     this.fileName = fileName;
@@ -43,124 +30,43 @@ public class LogBean implements AllResourcesDownload, Serializable {
     return fileName;
   }
 
-  public void setDate(String date) {
-    var parts = date.split("-");
-    if (parts.length != 3) {
-      return;
-    }
-    if (Arrays.stream(parts).anyMatch(p -> !StringUtils.isNumeric(p))) {
-      return;
-    }
-    var year = Integer.parseInt(parts[0]);
-    var month = Integer.parseInt(parts[1]);
-    var day = Integer.parseInt(parts[2]);
-    this.date = LocalDate.of(year, month, day);
-  }
-
-  public String getDate() {
-    if (date == null) {
-      return "";
-    }
-    return toString(date);
-  }
-
-  public static String toString(LocalDate date) {
-    var formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    return date.format(formatter);
-  }
-
   public void onload() {
-    if (date == null) {
-      date = LocalDate.now();
+    tree = LogTree.of(LogFolder.all());
+    if (StringUtils.isBlank(fileName)) {
+      fileName = DEFAULT_LOG;
     }
-
-    logs = LogFileRepository.instance().byDate(date)
-        .map(LogView::new)
-        .collect(Collectors.toList());
-
-    if (logs.isEmpty()) {
+    var node = LogTree.findFile(tree, fileName);
+    if (node == null) {
       return;
     }
-
-    if (fileName == null) {
-      logView = logs.get(0);
-    } else {
-      logView = logs.stream()
-          .filter(l -> l.getFileName().equals(fileName))
-          .findAny()
-          .orElse(null);
-      if (logView == null) {
-        logView = logs.stream()
-            .filter(l -> l.getFileName().startsWith(fileName))
-            .findAny()
-            .orElse(null);
-        if (logView != null) {
-          fileName = logView.getFileName();
-        }
-      }
+    node.setSelected(true);
+    for (var parent = node.getParent(); parent != null; parent = parent.getParent()) {
+      parent.setExpanded(true);
     }
-    if (logView == null) {
-      ResponseHelper.notFound("Log with filename '" + fileName + "' not found");
-    }
+    show(node.getData());
   }
 
-  public void navigateDate() throws IOException {
-    var path = LogView.uri().date(date).toUri();
-    FacesContext.getCurrentInstance().getExternalContext().redirect(path);
+  public void onSelect(NodeSelectEvent event) {
+    show((LogNode) event.getTreeNode().getData());
+    PrimeFaces.current().executeScript("history.replaceState(null, '', '" + LogView.uri(fileName) + "')");
   }
 
-  public void navigateFile() throws IOException {
-    var path = LogView.uri().fileName(fileName).date(date).toUri();
-    FacesContext.getCurrentInstance().getExternalContext().redirect(path);
+  private void show(LogNode node) {
+    fileName = node.path();
+    log = LogTree.resolve(LogFolder.all(), fileName)
+        .map(file -> new LogView(fileName, file))
+        .orElse(null);
   }
 
-  public LocalDate getToday() {
-    return LocalDate.now();
-  }
-
-  public List<LogView> getLogs() {
-    return logs;
+  public TreeNode<LogNode> getTree() {
+    return tree;
   }
 
   public LogView getLog() {
-    return logView;
+    return log;
   }
 
-  public void setLog(LogView log) {
-    this.logView = log;
-  }
-
-  public void setLocalDate(LocalDate date) {
-    this.date = date;
-  }
-
-  public LocalDate getLocalDate() {
-    return date;
-  }
-
-  @Override
-  public StreamedContent getAllResourcesDownload() {
-    var zipFile = writeLogsToZip();
-    return DefaultStreamedContent
-        .builder()
-        .stream(() -> DownloadUtil.getFileStream(zipFile))
-        .contentType("application/zip")
-        .name("logs.zip")
-        .build();
-  }
-
-  private Path writeLogsToZip() {
-    try {
-      var zipFile = Files.createTempFile("logs", ".zip");
-      try (var out = Files.newOutputStream(zipFile)) {
-        LogFileZipper.zipTo(out);
-      }
-      return zipFile;
-    } catch (IOException ex) {
-      var msg =
-          new FacesMessage(FacesMessage.SEVERITY_ERROR, Ivy.cm().co("/logs/CouldNotZipLogsMessage"), ex.getMessage());
-      FacesContext.getCurrentInstance().addMessage("msgs", msg);
-    }
-    return null;
+  public String getNotFoundMessage() {
+    return Ivy.cm().content("/logs/LogNotFoundMessage").replace("file", fileName).get();
   }
 }
