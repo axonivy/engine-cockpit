@@ -1,20 +1,26 @@
 package ch.ivyteam.enginecockpit.monitor;
 
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
-import static com.codeborne.selenide.CollectionCondition.size;
+import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.open;
+import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.viewUrl;
+import static com.codeborne.selenide.Condition.exactText;
+import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
+import static com.codeborne.selenide.Selenide.webdriver;
+import static com.codeborne.selenide.WebDriverConditions.urlContaining;
+
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 
 import com.axonivy.ivy.webtest.IvyWebTest;
-import com.axonivy.ivy.webtest.primeui.widget.SelectOneMenu;
+import com.codeborne.selenide.Selenide;
 
 import ch.ivyteam.enginecockpit.util.Navigation;
 
@@ -33,31 +39,41 @@ class WebTestLogs {
 
   @Test
   void view() {
-    $$(".ui-panel").shouldHave(size(1));
-    $$(".ui-panel-titlebar").find(text("ivy.log")).parent()
-        .find(".ui-panel-content").shouldBe(visible);
-    var logPanel = $$(".ui-panel-titlebar").find(text("ivy.log")).parent();
-    logPanel.find(".ui-panel-title > span").click();
-    logPanel.find(".ui-panel-content").shouldBe(visible);
-    logPanel.find(".ui-panel-titlebar-icon").click();
-    logPanel.find(".ui-panel-content").shouldNotBe(visible);
+    $(By.id("logView:logPanel")).shouldHave(text("ivy.log"));
+    $(".log-tree .ui-state-highlight").shouldHave(text("ivy.log"));
+    $(By.id("scrollLog")).shouldBe(visible);
   }
 
   @Test
-  void changeDate() {
-    $("#logChooserForm\\:calendar > button").shouldBe(visible).click();
-    $(By.id("ui-datepicker-div")).should(visible);
-    var calendar = $(By.id("logChooserForm:calendar_input"));
-    calendar.clear();
-    calendar.sendKeys("2020-04-01");
-    calendar.sendKeys(Keys.ENTER);
-    $(By.id("noLogsMessage")).shouldBe(visible).shouldHave(text("No logs found on date:"));
+  void selectFile() {
+    selectFile("config.log");
+    $(By.id("logView:logPanel")).shouldHave(text("config.log"));
+    webdriver().shouldHave(urlContaining("logs.xhtml?fileName=logs%2Fconfig.log"));
+
+    Selenide.refresh();
+    $(By.id("logView:logPanel")).shouldHave(text("config.log"));
+    $(".log-tree .ui-state-highlight").shouldHave(text("config.log"));
   }
 
   @Test
-  void changeFile() {
-    var menu = new SelectOneMenu(By.id("logChooserForm:logFiles"));
-    menu.selectItemByValue("deprecation.log");
-    $$(".ui-panel-titlebar").find(text("deprecation.log")).shouldBe(visible);
+  void openByNameWithoutFolder() {
+    open(viewUrl("logs.xhtml", Map.of("fileName", "config.log")));
+    $(By.id("logView:logPanel")).shouldHave(text("logs/config.log"));
+    $(".log-tree .ui-state-highlight").shouldHave(text("config.log"));
+  }
+
+  @Test
+  void fileNotFound() {
+    open(viewUrl("logs.xhtml", Map.of("fileName", "../configuration/ivy.yaml")));
+    $(By.id("noLogsMessage")).shouldHave(text("Log file '../configuration/ivy.yaml' not found"));
+    $(By.id("logView:logPanel")).shouldNot(exist);
+
+    selectFile("ivy.log");
+    $(By.id("logView:logPanel")).shouldHave(text("ivy.log"));
+    $(By.id("noLogsMessage")).shouldNot(exist);
+  }
+
+  private static void selectFile(String name) {
+    $$(".log-tree .log-file-name").findBy(exactText(name)).shouldBe(visible).click();
   }
 }

@@ -172,6 +172,6 @@ public class ManagerBean implements Serializable {
   }
 
   public String getConfigLogUrl() {
-    return LogView.uri().fileName("config").toUri();
+    return LogView.uri("config.log");
   }
 }

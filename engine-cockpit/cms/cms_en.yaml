@@ -624,14 +624,13 @@ logs:
   ConfigurationWarningsDetail: Log4j reported problems while loading the configuration.
   ConfiguredLevel: Configured level
   ConfiguredLevelInfo: The level explicitly configured for this logger. Inherited means that it uses a parent logger's configuration.
-  CouldNotZipLogsMessage: Could not zip logs
-  DownloadAllLogFiles: Download all log files
   DownloadLog: Download log
   EffectiveLevel: Effective level
   EffectiveLevelInfo: The level currently applied to this logger after inheritance and runtime changes. Messages below this level are not processed by this logger.
   Inherited: Inherited
   InheritedAppenderInfo: This appender is inherited from logger '${logger}'.
   LastLoadedAt: Last loaded at
+  LogNotFoundMessage: 'Log file ''${file}'' not found. Select a log file to show its content.'
   LoggerLevelChangeFailed: Could not change logger level
   LoggerLevelChanged: Logger level changed
   LoggerLevelChangedDetail: Logger '${logger}' now uses level '${level}'.
@@ -639,7 +638,6 @@ logs:
   LoggerLevelResetDetail: Runtime level override removed for logger '${logger}'.
   LoggerNotInstantiatedInfo: This logger has not been instantiated and has no live Log4j logger instance.
   Loggers: Loggers
-  NoLogMessage: 'No logs found on date:'
   OpenLog: Open log
   OpenLogFiles: Open log files
   ResetLevel: Reset runtime level
@@ -1343,7 +1341,6 @@ supportReport:
   DownloadSupportReport: Download Support Report
   OpenSupportTicketContent: If you spot a problem while using the Axon Ivy Engine please open a support ticket, download this zip archive and attach it to the ticket.
   SupportReportDialogHeader: Support Report
-  TodayLogFilesContent: Today's log files
   ZipArchiveContainsContent: 'This zip archive contains:'
 systemConfig:
   ReloadSystemConfiguration: Reload system configuration

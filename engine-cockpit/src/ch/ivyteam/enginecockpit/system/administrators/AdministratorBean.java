@@ -122,7 +122,7 @@ public class AdministratorBean extends StepStatus implements Serializable {
   }
 
   public String getSynchLogUri() {
-    return LogView.uri().fileName("usersynch").toUri();
+    return LogView.uri("usersynch.log");
   }
 
   public String getConfigurationUri() {
