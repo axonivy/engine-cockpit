@@ -238,8 +238,26 @@ body .ui-tree {
   border: none;
   padding: 0;
 }
-.log-tree {
-  max-height: calc(100vh - 250px);
+.layout-dashboard .log-card {
+  /* viewport without topbar (74px) and bottom padding of the content (15px) */
+  height: calc(100vh - 89px);
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.log-card .log-card-body,
+.log-card .log-panel,
+.log-card .log-panel > .ui-panel-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.log-card .log-tree,
+.log-card .log-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
   overflow: auto;
 }
 .log-tree .log-file-size {
