@@ -6,7 +6,7 @@
   <cc:attribute name="log" shortDescription="Log File" type="ch.ivyteam.enginecockpit.monitor.log.LogView"/>
 </cc:interface>
 <cc:implementation>
-  <p:panel id="logPanel">
+  <p:panel id="logPanel" styleClass="log-panel">
     <f:facet name="header">
       <span class="inline-flex">
         <i class="ti ti-file-text table-icon panel-title-icon"/>
@@ -27,7 +27,7 @@
         </p:commandLink>
       </h:form>
     </f:facet>
-    <pre id="scrollLog" style="max-height: calc(100vh - 300px); overflow-x: auto; margin: 0;"><h:outputText value="#{cc.attrs.log.content}"/></pre>
+    <pre id="scrollLog" class="log-content"><h:outputText value="#{cc.attrs.log.content}"/></pre>
     <script type="text/javascript">
       // scroll at the end by default
       document.getElementById("scrollLog").scrollTop = document.getElementById("scrollLog").scrollHeight;

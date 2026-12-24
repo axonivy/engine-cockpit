@@ -27,14 +27,14 @@
       <div class="layout-dashboard">
         <div class="grid">
           <div class="col-12 xl:col-3">
-            <div class="card">
+            <div class="card log-card">
               <div class="card-header">
                 <div class="card-title flex align-items-center">
                   <i class="pr-2 ti ti-folder"></i>
                   <h6 class="m-0">#{ivy.cm.co('/sidebar/Logs')}</h6>
                 </div>
               </div>
-              <h:form id="logTreeForm">
+              <h:form id="logTreeForm" styleClass="log-card-body">
                 <p:tree id="tree" value="#{logBean.tree}" var="node" selectionMode="single" styleClass="log-tree">
                   <p:ajax event="select" listener="#{logBean.onSelect}" update=":logs" />
                   <p:treeNode type="directory" expandedIcon="ti ti-folder-open" collapsedIcon="ti ti-folder" ariaLabel="#{node.name}">
@@ -49,7 +49,7 @@
             </div>
           </div>
           <div class="col-12 xl:col-9">
-            <h:panelGroup id="logs" layout="block" styleClass="card">
+            <h:panelGroup id="logs" layout="block" styleClass="card log-card">
               <h:panelGroup rendered="#{not empty logBean.log}">
                 <cc:LogView log="#{logBean.log}" id="logView" />
               </h:panelGroup>
