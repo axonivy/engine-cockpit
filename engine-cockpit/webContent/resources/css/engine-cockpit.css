@@ -238,6 +238,16 @@ body .ui-tree {
   border: none;
   padding: 0;
 }
+.log-tree {
+  max-height: calc(100vh - 250px);
+  overflow: auto;
+}
+.log-tree .log-file-size {
+  margin-left: 0.5rem;
+  font-size: 0.85em;
+  color: inherit;
+  opacity: 0.75;
+}
 body .ui-datatable .ui-datatable-header {
   border-radius: 0;
 }

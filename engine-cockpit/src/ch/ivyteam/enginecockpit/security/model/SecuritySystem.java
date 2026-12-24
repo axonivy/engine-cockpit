@@ -126,6 +126,6 @@ public class SecuritySystem {
   }
 
   public String getSynchLogUri() {
-    return LogView.uri().fileName("usersynch").toUri();
+    return LogView.uri("usersynch.log");
   }
 }

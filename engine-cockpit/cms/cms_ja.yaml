@@ -625,14 +625,13 @@ logs:
   ConfigurationWarningsDetail: Log4j は設定の読み込み中に問題を報告しました。
   ConfiguredLevel: 設定レベル
   ConfiguredLevelInfo: このロガーに明示的に設定されたレベルです。「継承」は親ロガーの設定を使用していることを示します。
-  CouldNotZipLogsMessage: ログを圧縮できませんでした
-  DownloadAllLogFiles: すべてのログファイルをダウンロードする
   DownloadLog: ログをダウンロードする
   EffectiveLevel: 有効レベル
   EffectiveLevelInfo: 継承と実行時変更を反映した、このロガーに現在適用されているレベルです。このレベル未満のメッセージは処理されません。
   Inherited: 継承
   InheritedAppenderInfo: このアペンダーはロガー「${logger}」から継承されています。
   LastLoadedAt: 最終読み込み日時
+  LogNotFoundMessage: 'ログファイル ''${file}'' が見つかりません。内容を表示するログファイルを選択してください。'
   LoggerLevelChangeFailed: ロガーレベルを変更できませんでした
   LoggerLevelChanged: ロガーレベルを変更しました
   LoggerLevelChangedDetail: ロガー '${logger}' はレベル '${level}' を使用しています。
@@ -640,7 +639,6 @@ logs:
   LoggerLevelResetDetail: ロガー '${logger}' の実行時レベル変更を解除しました。
   LoggerNotInstantiatedInfo: このロガーはインスタンス化されておらず、アクティブなLog4jロガーインスタンスがありません。
   Loggers: ロガー
-  NoLogMessage: 次の日付のログが見つかりません：
   OpenLog: ログを開く
   OpenLogFiles: ログファイルを開く
   ResetLevel: 実行時レベルをリセット
@@ -1339,7 +1337,6 @@ supportReport:
   DownloadSupportReport: サポートレポートをダウンロード
   OpenSupportTicketContent: Axon Ivy Engine の使用中に問題が発生した場合は、サポートチケットを開き、この zip アーカイブをダウンロードしてチケットに添付してください。
   SupportReportDialogHeader: サポートレポート
-  TodayLogFilesContent: 本日のログファイル
   ZipArchiveContainsContent: この zip アーカイブの内容：
 systemConfig:
   ReloadSystemConfiguration: システム設定を再読み込みする
