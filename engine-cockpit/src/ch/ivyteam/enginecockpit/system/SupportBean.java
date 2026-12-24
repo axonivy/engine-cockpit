@@ -11,17 +11,12 @@ import org.primefaces.model.StreamedContent;
 
 import ch.ivyteam.enginecockpit.util.DownloadUtil;
 import ch.ivyteam.ivy.error.report.ErrorReport;
-import ch.ivyteam.ivy.log.provider.LogFile;
-import ch.ivyteam.ivy.log.provider.LogFileRepository;
-import ch.ivyteam.log.Logger;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Named;
 
 @Named
 @RequestScoped
 public class SupportBean {
-
-  private static final Logger LOGGER = Logger.getLogger(SupportBean.class);
 
   public StreamedContent getSupportReport() throws IOException {
     var errorReport = ErrorReport.create().generate();
@@ -35,18 +30,8 @@ public class SupportBean {
     try (var fos = Files.newOutputStream(zipFile);
         var zos = new ZipOutputStream(fos)) {
       addEntryToZip(zos, "report.txt", errorReport.getBytes());
-      LogFileRepository.instance().all().forEach(log -> addLogToZip(zos, log));
     }
     return zipFile;
-  }
-
-  private void addLogToZip(ZipOutputStream zos, LogFile log) {
-    try {
-      byte[] logContent = Files.readAllBytes(log.path());
-      addEntryToZip(zos, log.name(), logContent);
-    } catch (IOException ex) {
-      LOGGER.info("Could not read log file '" + log + "': ", ex);
-    }
   }
 
   private void addEntryToZip(ZipOutputStream zos, String entryName, byte[] content) throws IOException {

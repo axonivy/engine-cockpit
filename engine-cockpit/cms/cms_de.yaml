@@ -624,14 +624,13 @@ logs:
   ConfigurationWarningsDetail: Log4j hat beim Laden der Konfiguration Probleme gemeldet.
   ConfiguredLevel: Konfigurierter Level
   ConfiguredLevelInfo: Der für diesen Logger explizit konfigurierte Level. Geerbt bedeutet, dass die Konfiguration eines übergeordneten Loggers verwendet wird.
-  CouldNotZipLogsMessage: Konnte Log Dateien nicht komprimieren
-  DownloadAllLogFiles: Lade alle Log Dateien herunter
   DownloadLog: Log runterladen
   EffectiveLevel: Effektiver Level
   EffectiveLevelInfo: Der aktuell für diesen Logger geltende Level nach Vererbung und Laufzeitänderungen. Nachrichten unterhalb dieses Levels werden von diesem Logger nicht verarbeitet.
   Inherited: Geerbt
   InheritedAppenderInfo: Dieser Appender wird vom Logger '${logger}' geerbt.
   LastLoadedAt: Zuletzt geladen am
+  LogNotFoundMessage: 'Log Datei ''${file}'' nicht gefunden. Wählen Sie eine Log Datei aus, um deren Inhalt anzuzeigen.'
   LoggerLevelChangeFailed: Logger-Level konnte nicht geändert werden
   LoggerLevelChanged: Logger-Level geändert
   LoggerLevelChangedDetail: Logger '${logger}' verwendet jetzt den Level '${level}'.
@@ -639,7 +638,6 @@ logs:
   LoggerLevelResetDetail: Die Laufzeitänderung für Logger '${logger}' wurde entfernt.
   LoggerNotInstantiatedInfo: Dieser Logger wurde nicht instanziiert und hat keine aktive Log4j-Logger-Instanz.
   Loggers: Logger
-  NoLogMessage: 'Keine Log Dateien gefunden für dieses Datum:'
   OpenLog: Öffne Log
   OpenLogFiles: Log Dateien öffnen
   ResetLevel: Laufzeit-Level zurücksetzen
@@ -1329,7 +1327,6 @@ supportReport:
   DownloadSupportReport: Support Bericht herunterladen
   OpenSupportTicketContent: Wenn Sie ein Problem bei der Verwendung der Axon Ivy Engine erkennen, öffnen Sie bitte ein Support-Ticket, laden Sie dieses Zip-Archiv herunter und fügen Sie es dem Ticket hinzu.
   SupportReportDialogHeader: Support Bericht
-  TodayLogFilesContent: Heutige Protokolldateien
   ZipArchiveContainsContent: 'Dieses Zip-Archiv enthält:'
 systemConfig:
   ReloadSystemConfiguration: Systemkonfiguration neu laden

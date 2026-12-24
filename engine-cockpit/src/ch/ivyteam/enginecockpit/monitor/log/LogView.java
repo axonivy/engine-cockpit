@@ -1,98 +1,48 @@
 package ch.ivyteam.enginecockpit.monitor.log;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
 
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
 import ch.ivyteam.ivy.log.provider.LogFile;
-import jakarta.ws.rs.core.UriBuilder;
 
 public class LogView {
 
-  private static final int LINES = 1000;
+  static final int LINES = 1000;
+  static final String MORE = "... open or download the log file to see more";
 
-  private final LogFile logFile;
+  private final String path;
+  private final LogFile file;
   private final String content;
   private final String size;
 
-  public LogView(LogFile log) {
-    logFile = log;
-    content = readContent(log);
-    size = readFileSize();
-  }
-
-  private String readContent(LogFile log) {
-    if (log.isCompressed()) {
-      return log.name() + " is compressed";
-    }
-    return readContent();
-  }
-
-  private String readFileSize() {
-    try {
-      var file = logFile.path();
-      if (Files.exists(file)) {
-        var fileMeta = Files.readAttributes(file, BasicFileAttributes.class);
-        return FileUtils.byteCountToDisplaySize(fileMeta.size());
-      }
-      return "0 bytes";
-    } catch (IOException ex) {
-      return "Error during reading " + ex.getMessage();
-    }
+  LogView(String path, LogFile file) {
+    this.path = path;
+    this.file = file;
+    this.content = readContent();
+    this.size = LogTree.size(file);
   }
 
   public String getFileName() {
-    return logFile.name();
+    return path;
   }
 
   private String readContent() {
-    var lines = readFileLines();
-    if (lines.isEmpty()) {
-      return logFile.name() + " is empty";
-    }
-    return lines.stream().collect(Collectors.joining("\n"));
-  }
-
-  private List<String> readFileLines() {
-    var lines = new ArrayList<String>();
-    var builder = ReversedLinesFileReader.builder()
-        .setPath(logFile.path())
-        .setCharset(StandardCharsets.UTF_8);
-
-    var endReached = true;
-    try (var reader = builder.get()) {
-      String line = reader.readLine();
-      int count = 0;
-      while (line != null && count < LINES) {
-        lines.add(line);
-        count++;
-        line = reader.readLine();
+    try {
+      var lines = file.lastLines(LINES + 1);
+      if (lines.isEmpty()) {
+        return path + " is empty";
       }
-      if (count == LINES) {
-        endReached = false;
+      if (lines.size() > LINES) {
+        return MORE + "\n \n" + String.join("\n", lines.subList(1, lines.size()));
       }
-    } catch (IOException _) {
-      return Collections.emptyList();
+      return String.join("\n", lines);
+    } catch (IOException ex) {
+      return "Could not read " + path + ": " + ex.getMessage();
     }
-
-    if (!endReached) {
-      lines.add(" ");
-      lines.add("... open or download the log file to see more");
-    }
-
-    Collections.reverse(lines);
-    return lines;
   }
 
   public String getContent() {
@@ -103,48 +53,21 @@ public class LogView {
     return size;
   }
 
-  public StreamedContent getFile() throws IOException {
+  public StreamedContent getFile() {
     return DefaultStreamedContent.builder()
-        .stream(() -> { 
+        .stream(() -> {
           try {
-            return Files.newInputStream(logFile.path());
+            return file.newInputStream();
           } catch (IOException ex) {
             throw new RuntimeException(ex);
-          }})
-        .contentType("text/plain")
-        .name(logFile.name())
+          }
+        })
+        .contentType(file.compressed() ? "application/gzip" : "text/plain")
+        .name(file.name())
         .build();
   }
 
-  public static LogViewUriBuilder uri() {
-    return new LogViewUriBuilder();
-  }
-
-  @SuppressWarnings("hiding")
-  public static class LogViewUriBuilder {
-
-    private String fileName;
-    private String date;
-
-    public LogViewUriBuilder fileName(String fileName) {
-      this.fileName = fileName;
-      return this;
-    }
-
-    public LogViewUriBuilder date(LocalDate date) {
-      this.date = LogBean.toString(date);
-      return this;
-    }
-
-    public String toUri() {
-      var builder = UriBuilder.fromPath("logs.xhtml");
-      if (fileName != null) {
-        builder.queryParam("fileName", fileName);
-      }
-      if (date != null) {
-        builder.queryParam("date", date);
-      }
-      return builder.toString();
-    }
+  public static String uri(String fileName) {
+    return "logs.xhtml?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
   }
 }

@@ -8,7 +8,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.openqa.selenium.By.id;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.Duration;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -37,14 +40,16 @@ class WebTestDownload {
   }
 
   @Test
-  void errorReport() {
+  void errorReport() throws IOException {
     $(".user-profile > a").shouldBe(visible).click();
     $("#supportReport").shouldBe(visible).click();
     $("#supportReportDialog\\:supportReportModal").shouldBe(visible);
     var options = DownloadOptions.file().withTimeout(TIMEOUT).withFilter(FileFilters.withName("support-engine-report.zip"));
     File download = $("#supportReportDialog\\:reportForm\\:download").shouldBe(visible).download(options);
     assertThat(download).hasName("support-engine-report.zip");
-    assertThat(download.length() / 1024).isGreaterThan(10);
+    try (var zip = new ZipFile(download)) {
+      assertThat(zip.stream()).extracting(ZipEntry::getName).containsExactly("report.txt");
+    }
     $("#supportReportDialog\\:reportForm\\:cancel").shouldBe(visible).click();
     $("#supportReportDialog\\:supportReportModal").shouldNotBe(visible);
   }
@@ -59,19 +64,6 @@ class WebTestDownload {
     var download = $(By.id("securityReportDownloadDialog:downloadForm:downloadButton")).shouldBe(visible).download(options);
     assertThat(download).hasName("AxonIvySecurityReport.xlsx");
     assertThat(download.length() / 1024).isGreaterThanOrEqualTo(2);
-  }
-
-  @Test
-  void allLogs() {
-    Navigation.toLogs();
-    $(By.id("downloadAllLogs")).shouldBe(visible).click();
-    $(By.id("downloadDialog:downloadModal")).shouldBe(visible);
-    var options = DownloadOptions.file().withTimeout(TIMEOUT).withFilter(FileFilters.withName("logs.zip"));
-    var download = $(By.id("downloadDialog:downloadForm:downloadBtn")).shouldBe(visible).download(options);
-    assertThat(download).hasName("logs.zip");
-    assertThat(download.length() / 1024).isGreaterThanOrEqualTo(2);
-    $(By.id("downloadDialog:downloadForm:cancel")).shouldBe(visible).click();
-    $(By.id("downloadDialog:downloadModal")).shouldNotBe(visible);
   }
 
   @Test
