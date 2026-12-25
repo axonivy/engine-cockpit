@@ -1,6 +1,7 @@
 package ch.ivyteam.enginecockpit.monitor;
 
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
+import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.waitUntilAjaxIsFinished;
 import static com.codeborne.selenide.CollectionCondition.texts;
 import static com.codeborne.selenide.Condition.enabled;
 import static com.codeborne.selenide.Condition.exactText;
@@ -11,6 +12,7 @@ import static com.codeborne.selenide.Selenide.$;
 import static org.openqa.selenium.By.id;
 
 import java.io.File;
+import java.time.Duration;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,9 +39,11 @@ public class WebTestJfr {
 
   @AfterEach
   void afterEeach() {
+    waitUntilAjaxIsFinished();
     var entries = recordingsTable.getFirstColumnEntries();
     for (var entry : entries) {
       recordingsTable.clickButtonForEntry(entry, "close");
+      waitUntilAjaxIsFinished();
     }
   }
 
@@ -48,7 +52,7 @@ public class WebTestJfr {
     recordingsTable.rows().shouldBe(texts("No recordings found"));
 
     $(id("form:start")).shouldBe(visible, enabled).click();
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
 
     recordingsTable.rows().shouldBe(texts("Axon Ivy"));
     var entry = recordingsTable.getFirstColumnEntries().get(0);
@@ -64,7 +68,7 @@ public class WebTestJfr {
     recordingsTable.rows().shouldBe(texts("No recordings found"));
 
     $(id("form:start")).shouldBe(visible, enabled).click();
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
 
     recordingsTable.rows().shouldBe(texts("Axon Ivy"));
     var entry = recordingsTable.getFirstColumnEntries().get(0);
@@ -81,7 +85,7 @@ public class WebTestJfr {
     recordingsTable.rows().shouldBe(texts("No recordings found"));
 
     $(id("form:start")).shouldBe(visible, enabled).click();
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
     recordingsTable.tableEntry(1, 3).shouldBe(text("RUNNING"));
     var entry = recordingsTable.getFirstColumnEntries().get(0);
     recordingsTable.clickButtonForEntry(entry, "close");
@@ -94,7 +98,7 @@ public class WebTestJfr {
     recordingsTable.rows().shouldBe(texts("No recordings found"));
 
     $(id("form:start")).shouldBe(visible, enabled).click();
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
 
     recordingsTable.rows().shouldBe(texts("Axon Ivy"));
     var entry = recordingsTable.getFirstColumnEntries().get(0);
@@ -109,7 +113,7 @@ public class WebTestJfr {
 
     $(id("form:start")).shouldBe(visible, enabled).click();
     $(id("startRecording:name")).shouldBe(visible, enabled).sendKeys("My recording");
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
 
     recordingsTable.tableEntry(1, 2).shouldBe(text("My recording"));
     recordingsTable.tableEntry(1, 5).shouldBe(exactText("Unlimited"));
@@ -123,7 +127,7 @@ public class WebTestJfr {
     $(id("startRecording:more_toggler")).shouldBe(visible, enabled).click();
     $(id("startRecording:duration")).shouldBe(visible, enabled).sendKeys("10 s");
     $(id("startRecording:more_toggler")).shouldBe(visible, enabled).click();
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
     recordingsTable.tableEntry(1, 5).shouldBe(not(exactText("Unlimited")));
   }
 
@@ -136,8 +140,13 @@ public class WebTestJfr {
     $(id("startRecording:uploadConfig_input")).shouldBe(enabled).sendKeys(jfcFile.toString());
 
     $(id("startRecording:configuration_label")).shouldBe(visible, enabled, text("Axon Ivy"));
-    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    startRecording();
     recordingsTable.rows().shouldBe(texts("Axon Ivy"));
   }
 
+  private void startRecording() {
+    $(id("startRecording:start")).shouldBe(visible, enabled).click();
+    // the very first recording is slow because the JVM needs to initialize the flight recorder
+    recordingsTable.tableEntry(1, 3).shouldBe(text("RUNNING"), Duration.ofSeconds(20));
+  }
 }
