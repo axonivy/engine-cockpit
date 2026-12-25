@@ -13,6 +13,7 @@ import static com.codeborne.selenide.Selenide.$$;
 import static com.codeborne.selenide.Selenide.webdriver;
 import static com.codeborne.selenide.WebDriverConditions.urlContaining;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -71,6 +72,11 @@ public class EngineCockpitUtil {
   }
 
   public static void waitUntilAjaxIsFinished() {
+    // do not rely on the loading indicator, it only appears after a delay
+    Selenide.Wait()
+        .withTimeout(Duration.ofSeconds(10))
+        .until(webDriver -> Selenide.<Boolean>executeJavaScript(
+            "return PrimeFaces.ajax.Queue.isEmpty() && PrimeFaces.ajax.Queue.xhrs.length === 0;"));
     $("#ajaxLoadingStatus_start").shouldNotBe(visible);
   }
 

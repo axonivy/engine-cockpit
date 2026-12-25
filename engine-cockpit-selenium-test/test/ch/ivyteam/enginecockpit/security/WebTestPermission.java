@@ -74,6 +74,7 @@ class WebTestPermission {
 
     $(By.id(threeStateButton)).click();
     $(Icon.grant).shouldHave(attribute("title", "Permission granted"));
+    $(Icon.everybody).shouldNot(exist); // was already granted before: wait until explicitly granted
 
     $(By.id(threeStateButton)).click();
     $(Icon.deny).shouldHave(attribute("title", "Permission denied"));
@@ -96,6 +97,7 @@ class WebTestPermission {
 
     $(By.id(threeStateButton)).click();
     $(Icon.grant).shouldHave(attribute("title", "Permission granted"));
+    $(Icon.everybody).shouldNot(exist); // was already granted before: wait until explicitly granted
 
     $(By.id(threeStateButton)).click();
     $(Icon.deny).shouldHave(attribute("title", "Permission denied"));
@@ -122,6 +124,8 @@ class WebTestPermission {
         .shouldHave(attribute("title", "Permission granted"));
 
     $(By.id("permissionsForm:permissionTable:0:ajaxTriState")).click();
+    $(Icon.deny).shouldHave(attribute("title", "Permission denied"));
+
     $(By.id("permissionsForm:permissionTable:0:ajaxTriState")).click();
     $(By.id("permissionsForm:permissionTable_node_0")).find(".permission-icon > i")
         .shouldNot(exist);
