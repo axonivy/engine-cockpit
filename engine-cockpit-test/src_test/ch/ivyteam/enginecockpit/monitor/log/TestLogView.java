@@ -57,11 +57,21 @@ class TestLogView {
   }
 
   @Test
+  void tree_emptyFile() throws IOException {
+    write("empty.log", "");
+    write("ivy.log", "ivy");
+    var tree = LogTree.of(List.of(folder));
+    assertThat(LogTree.findFile(tree, "empty.log").getData().emptyFile()).isTrue();
+    assertThat(LogTree.findFile(tree, "ivy.log").getData().emptyFile()).isFalse();
+    assertThat(tree.getChildren().getFirst().getData().emptyFile()).isFalse();
+  }
+
+  @Test
   void findFile() throws IOException {
     write("sub/nested/deep.log", "deep");
     var tree = LogTree.of(List.of(folder));
     var path = folder.name() + "/sub/nested/deep.log";
-    var node = new LogNode(path, "deep.log", "4 bytes");
+    var node = new LogNode(path, "deep.log", "4 bytes", false);
     assertThat(LogTree.findFile(tree, path).getData()).isEqualTo(node);
     assertThat(LogTree.findFile(tree, "sub/nested/deep.log").getData()).isEqualTo(node);
     assertThat(LogTree.findFile(tree, "sub")).isNull();
