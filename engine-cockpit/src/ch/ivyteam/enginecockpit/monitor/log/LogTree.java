@@ -24,7 +24,7 @@ class LogTree {
       root.setExpanded(true);
       for (var file : folder.files()) {
         var parent = parentOf(root, file.path());
-        new DefaultTreeNode<>(FILE, new LogNode(path(folder, file.path()), file.name(), size(file)), parent);
+        new DefaultTreeNode<>(FILE, new LogNode(path(folder, file.path()), file.name(), size(file), isEmpty(file)), parent);
       }
     }
     return tree;
@@ -84,9 +84,17 @@ class LogTree {
         return child;
       }
     }
-    var node = new DefaultTreeNode<>(DIRECTORY, new LogNode(path, name, ""), parent);
+    var node = new DefaultTreeNode<>(DIRECTORY, new LogNode(path, name, "", false), parent);
     node.setSelectable(false);
     return node;
+  }
+
+  private static boolean isEmpty(LogFile file) {
+    try {
+      return file.size() == 0;
+    } catch (IOException _) {
+      return false;
+    }
   }
 
   static String size(LogFile file) {
