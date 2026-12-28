@@ -11,6 +11,7 @@ import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
 import static com.codeborne.selenide.Selenide.webdriver;
 import static com.codeborne.selenide.WebDriverConditions.urlContaining;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
 
@@ -42,6 +43,13 @@ class WebTestLogs {
     $(By.id("logView:logPanel")).shouldHave(text("ivy.log"));
     $(".log-tree .ui-state-highlight").shouldHave(text("ivy.log"));
     $(By.id("scrollLog")).shouldBe(visible);
+  }
+
+  @Test
+  void noPageScrollbar() {
+    var overflow = Selenide.<Long>executeJavaScript(
+        "return document.documentElement.scrollHeight - document.documentElement.clientHeight;");
+    assertThat(overflow).isZero();
   }
 
   @Test

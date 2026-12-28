@@ -40,7 +40,7 @@
                   <p:treeNode type="directory" expandedIcon="ti ti-folder-open" collapsedIcon="ti ti-folder" ariaLabel="#{node.name}">
                     <h:outputText value="#{node.name}" />
                   </p:treeNode>
-                  <p:treeNode type="file" icon="ti ti-file-text" ariaLabel="#{node.name}">
+                  <p:treeNode type="file" icon="ti ti-file-text" styleClass="#{node.emptyFile ? 'log-file-empty' : ''}" ariaLabel="#{node.name}">
                     <h:outputText value="#{node.name}" styleClass="log-file-name" />
                     <h:outputText value="#{node.size}" styleClass="log-file-size" />
                   </p:treeNode>

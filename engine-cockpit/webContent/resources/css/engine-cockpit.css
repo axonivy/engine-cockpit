@@ -239,11 +239,17 @@ body .ui-tree {
   padding: 0;
 }
 .layout-dashboard .log-card {
-  /* viewport without topbar (74px) and bottom padding of the content (15px) */
-  height: calc(100vh - 89px);
+  /* two stacked cards; viewport without topbar (74px), bottom padding of the content (15px) and grid gutters */
+  height: calc((100vh - 89px - 1.5rem) / 2);
   margin-bottom: 0;
   display: flex;
   flex-direction: column;
+}
+@media (min-width: 1200px) {
+  /* cards side by side */
+  .layout-dashboard .log-card {
+    height: calc(100vh - 89px - 0.5rem);
+  }
 }
 .log-card .log-card-body,
 .log-card .log-panel,
@@ -265,6 +271,11 @@ body .ui-tree {
   font-size: 0.85em;
   color: inherit;
   opacity: 0.75;
+}
+.log-tree .log-file-empty .ui-treenode-icon,
+.log-tree .log-file-empty .ui-treenode-label:not(.ui-state-highlight) .log-file-name,
+.log-tree .log-file-empty .ui-treenode-label:not(.ui-state-highlight) .log-file-size {
+  opacity: 0.45;
 }
 body .ui-datatable .ui-datatable-header {
   border-radius: 0;
