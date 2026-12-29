@@ -1349,7 +1349,7 @@ systemConfig:
 systemDatabase:
   ConfigureSystemDb: Configure SystemDb
   Driver: Driver
-  HSQLMemoryDbIsUsedMessage: HSQL Memory Db is used
+  H2MemoryDbIsUsedMessage: H2 Memory Db is used
   NoLicenceInstalledSummary: No licence installed
   NoSystemDatabaseConfiguredSummary: Driver
   SystemDatabase: System Database

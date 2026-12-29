@@ -141,7 +141,7 @@ public class DatabaseBean extends DetailView implements Serializable {
   public List<String> completeDriver(String value) {
     return JdbcDriver.all().stream()
         .map(JdbcDriver::getDriverName)
-        .filter(name -> !Strings.CS.startsWith(name, SystemDatabaseBean.HSQL_DB))
+        .filter(name -> !Strings.CS.startsWith(name, SystemDatabaseBean.H2_DB))
         .filter(name -> Strings.CS.startsWith(name, value))
         .distinct()
         .collect(Collectors.toList());

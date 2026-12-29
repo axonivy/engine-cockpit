@@ -1345,7 +1345,7 @@ systemConfig:
 systemDatabase:
   ConfigureSystemDb: SystemDb を設定
   Driver: ドライバー
-  HSQLMemoryDbIsUsedMessage: HSQL メモリDb は使用中です
+  H2MemoryDbIsUsedMessage: H2 メモリDb は使用中です
   NoLicenceInstalledSummary: ライセンスがインストールされていません
   NoSystemDatabaseConfiguredSummary: ドライバー
   SystemDatabase: システムデータベース

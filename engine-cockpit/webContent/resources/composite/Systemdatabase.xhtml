@@ -28,8 +28,8 @@
   </p:panelGrid>
   
   <p:panelGrid rendered="#{engineModeBean.demo}" columns="1" layout="flex">
-    <p:staticMessage severity="info" summary="#{ivy.cm.co('/systemDatabase/NoLicenceInstalledSummary')}" detail="#{ivy.cm.co('/systemDatabase/HSQLMemoryDbIsUsedMessage')}" rendered="#{!licenceBean.installed}" />
-    <p:staticMessage severity="warn" summary="#{ivy.cm.co('/systemDatabase/NoSystemDatabaseConfiguredSummary')}" detail="#{ivy.cm.co('/systemDatabase/HSQLMemoryDbIsUsedMessage')}" rendered="#{licenceBean.installed}" />
+    <p:staticMessage severity="info" summary="#{ivy.cm.co('/systemDatabase/NoLicenceInstalledSummary')}" detail="#{ivy.cm.co('/systemDatabase/H2MemoryDbIsUsedMessage')}" rendered="#{!licenceBean.installed}" />
+    <p:staticMessage severity="warn" summary="#{ivy.cm.co('/systemDatabase/NoSystemDatabaseConfiguredSummary')}" detail="#{ivy.cm.co('/systemDatabase/H2MemoryDbIsUsedMessage')}" rendered="#{licenceBean.installed}" />
   </p:panelGrid>
   <p:staticMessage rendered="#{systemDatabaseBean.hasProblem}" severity="warn"
     detail="#{systemDatabaseBean.problemMessage}" />
