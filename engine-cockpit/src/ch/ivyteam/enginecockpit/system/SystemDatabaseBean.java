@@ -36,7 +36,7 @@ import ch.ivyteam.ivy.server.restricted.MaintenanceReason;
 @Named
 @ViewScoped
 public class SystemDatabaseBean extends StepStatus implements Serializable {
-  public static String HSQL_DB = "org.hsqldb";
+  public static String H2_DB = "org.h2";
 
   private DatabaseProduct product;
   private JdbcDriver driver;
@@ -276,7 +276,7 @@ public class SystemDatabaseBean extends StepStatus implements Serializable {
   }
 
   public boolean isPersistentDb() {
-    return !Strings.CS.contains(driver.getDriverName(), HSQL_DB);
+    return !Strings.CS.contains(driver.getDriverName(), H2_DB);
   }
 
   @Override

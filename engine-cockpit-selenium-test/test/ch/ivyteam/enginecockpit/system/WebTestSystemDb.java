@@ -227,8 +227,9 @@ public class WebTestSystemDb {
 
   public static void assertDefaultValues() {
     $(CONNECTION_PANEL).shouldBe(text("Connected"));
-    $("#systemDb\\:systemDbForm\\:databaseType_label").shouldBe(exactText("Hypersonic SQL Db"));
-    $("#systemDb\\:systemDbForm\\:databaseDriver_label").shouldBe(exactText("HSQL Db Memory"));
+    $(CONNECTION_PANEL).shouldBe(text("Database not persistent"));
+    $("#systemDb\\:systemDbForm\\:databaseType_label").shouldBe(exactText("H2"));
+    $("#systemDb\\:systemDbForm\\:databaseDriver_label").shouldBe(exactText("H2 Memory"));
     $(".sysdb-dynamic-form-databasename").shouldBe(exactValue("AxonIvySystemDatabase"));
     $(".sysdb-dynamic-form-user").shouldBe(exactValue(""));
     $(".sysdb-dynamic-form-password").shouldBe(exactValue(""));
@@ -256,8 +257,8 @@ public class WebTestSystemDb {
   public static void assertDatabaseTypeSwitch() {
     SelectOneMenu dbType = PrimeUi.selectOne(By.id("systemDb:systemDbForm:databaseType"));
     SelectOneMenu dbDriver = PrimeUi.selectOne(By.id("systemDb:systemDbForm:databaseDriver"));
-    assertThat(dbType.getSelectedItem()).isEqualTo("Hypersonic SQL Db");
-    assertThat(dbDriver.getSelectedItem()).isEqualTo("HSQL Db Memory");
+    assertThat(dbType.getSelectedItem()).isEqualTo("H2");
+    assertThat(dbDriver.getSelectedItem()).isEqualTo("H2 Memory");
     $(".sysdb-dynamic-form-databasename").shouldBe(exactValue("AxonIvySystemDatabase"));
 
     dbType.selectItemByLabel("Oracle");
@@ -278,9 +279,9 @@ public class WebTestSystemDb {
     $(".sysdb-dynamic-form-host").shouldBe(exactValue("localhost"));
     $(".sysdb-dynamic-form-port input").shouldBe(exactValue("5432"));
 
-    dbType.selectItemByLabel("Hypersonic SQL Db");
-    assertThat(dbType.getSelectedItem()).isEqualTo("Hypersonic SQL Db");
-    assertThat(dbDriver.getSelectedItem()).isEqualTo("HSQL Db Memory");
+    dbType.selectItemByLabel("H2");
+    assertThat(dbType.getSelectedItem()).isEqualTo("H2");
+    assertThat(dbDriver.getSelectedItem()).isEqualTo("H2 Memory");
   }
 
 }

@@ -1335,7 +1335,7 @@ systemConfig:
 systemDatabase:
   ConfigureSystemDb: SystemDb konfigurieren
   Driver: Treiber
-  HSQLMemoryDbIsUsedMessage: HSQL Memory Db wird verwendet
+  H2MemoryDbIsUsedMessage: H2 Memory Db wird verwendet
   NoLicenceInstalledSummary: Keine Lizenz installiert
   NoSystemDatabaseConfiguredSummary: Treiber
   SystemDatabase: Systemdatenbank
