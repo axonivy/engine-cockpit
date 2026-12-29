@@ -42,6 +42,7 @@ import com.codeborne.selenide.ScrollIntoViewOptions.Inline;
 import com.codeborne.selenide.Selenide;
 
 import ch.ivyteam.enginecockpit.util.Navigation;
+import ch.ivyteam.enginecockpit.util.Tab;
 import ch.ivyteam.enginecockpit.util.Table;
 
 @IvyWebTest
@@ -108,6 +109,13 @@ class WebTestConfiguration {
     @Test
     void searchConfig() {
       assertSearchConfigEntry();
+    }
+
+    @Test
+    void searchDoesNotMatchPasswordValues() {
+      assertPasswordNotSearchable("EMail.Server.Password", "nimda", "imda");
+      table.search("FAIL_TASK_DO_RETRY");
+      table.firstColumnShouldBe(itemWithText("SystemTask.Failure.Behaviour"));
     }
 
     @Test
@@ -229,6 +237,15 @@ class WebTestConfiguration {
     }
 
     @Test
+    void searchDoesNotMatchPasswordValues() {
+      navigateTo(Tab.DEFAULT_APP, Tab.DEFAULT_SECURITY);
+      toggleFilter(APPLICATION_CONTEXT, List.of("Show Variables"));
+      assertPasswordNotSearchable("Variables.searchPassword", "nimda-123", "imda-123");
+      table.search("hello");
+      table.firstColumnShouldBe(itemWithText("Variables.variable"));
+    }
+
+    @Test
     void hideDefaults() {
       var config = "Data.FilesDirectory";
       table.firstColumnShouldBe(itemWithText(config));
@@ -312,6 +329,17 @@ class WebTestConfiguration {
       assertThatConfigEditModalIsVisible(APPLICATION_CONTEXT, config, "com.axonivy.portal:portal", "default-pages", "auto");
       $(By.id(APPLICATION_CONTEXT.configPrefix + ":editConfigurationForm:editConfigurationValue")).shouldHave(cssClass("ui-selectonemenu"));
     }
+  }
+
+  private void assertPasswordNotSearchable(String key, String secret, String partialSecret) {
+    for (var search : List.of(secret, partialSecret)) {
+      table.search(key);
+      table.firstColumnShouldBe(itemWithText(key));
+      table.search(search);
+      table.firstColumnShouldBe(size(0));
+    }
+    table.search(key);
+    table.firstColumnShouldBe(itemWithText(key));
   }
 
   private void assertSearchConfigEntry() {
