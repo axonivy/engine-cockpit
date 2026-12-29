@@ -93,6 +93,13 @@ class WebTestConfiguration {
     }
 
     @Test
+    void searchDoesNotMatchPasswordValues() {
+      assertPasswordNotSearchable("EMail.Server.Password", "nimda", "imda");
+      table.search("FAIL_TASK_DO_RETRY");
+      table.firstColumnShouldBe(itemWithText("SystemTask.Failure.Behaviour"));
+    }
+
+    @Test
     void hideDefaults() {
       var config = "Data.AppDirectory";
       assertContentFilterText("Filter: none");
@@ -211,6 +218,15 @@ class WebTestConfiguration {
     }
 
     @Test
+    void searchDoesNotMatchPasswordValues() {
+      navigateTo("test");
+      toggleFilter(List.of("Show Variables"));
+      assertPasswordNotSearchable("Variables.password", "nimda-123", "imda-123");
+      table.search("hello");
+      table.firstColumnShouldBe(itemWithText("Variables.variable"));
+    }
+
+    @Test
     void hideDefaults() {
       var config = "Data.FilesDirectory";
       table.firstColumnShouldBe(itemWithText(config));
@@ -294,6 +310,17 @@ class WebTestConfiguration {
       assertThatConfigEditModalIsVisible(config, "com.axonivy.portal:portal", "default-pages", "auto");
       $(By.id("config:editConfigurationForm:editConfigurationValue")).shouldHave(cssClass("ui-selectonemenu"));
     }
+  }
+
+  private void assertPasswordNotSearchable(String key, String secret, String partialSecret) {
+    table.search(key);
+    table.firstColumnShouldBe(itemWithText(key));
+    for (var search : List.of(secret, partialSecret)) {
+      table.search(search);
+      table.firstColumnShouldBe(noneMatch("Password value must not be searchable", e -> key.equals(e.getText())));
+    }
+    table.search(key);
+    table.firstColumnShouldBe(itemWithText(key));
   }
 
   private void assertSearchConfigEntry() {

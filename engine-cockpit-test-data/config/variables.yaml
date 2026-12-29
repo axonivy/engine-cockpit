@@ -11,7 +11,7 @@ Variables:
   number: 123
   # test password
   # [password]
-  password: test
+  password: nimda-123
   # test daytime
   # [daytime]
   daytime: '10:30'
