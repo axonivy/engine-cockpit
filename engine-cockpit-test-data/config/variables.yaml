@@ -12,6 +12,8 @@ Variables:
   # test password
   #[password]
   password: ${decrypt:IVYB1lRC/+7X7J5Is6mFhA==}
+  # [password]
+  searchPassword: "${decrypt:yDdNzbCEUNYVP6u65IpbSg==}"
   # test daytime
   # [daytime]
   daytime: '10:30'
