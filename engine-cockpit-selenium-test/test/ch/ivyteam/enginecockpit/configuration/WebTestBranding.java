@@ -7,6 +7,7 @@ import static com.codeborne.selenide.Condition.attributeMatching;
 import static com.codeborne.selenide.Condition.cssValue;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.exactValue;
+import static com.codeborne.selenide.Condition.image;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.value;
 import static com.codeborne.selenide.Condition.visible;
@@ -39,11 +40,13 @@ class WebTestBranding {
 
   @Test
   void appSwitch() {
-    $(By.id(getResourcesFormId())).find("img", 1).shouldBe(visible, attributeMatching("src", ".*logo.png.*"));
+    assertSharedBranding();
     openCustomCssDialog();
     $(By.id("editCustomCssForm:editCustomCssValue")).shouldHave(value(":root {"));
     $(By.id("editCustomCssForm:cancelCustomCss")).shouldBe(visible).click();
-    new Table(By.id(getColorTableId())).tableEntry("--ivy-primary-color", 2).shouldHave(text("hsl(64, 70%, 49%)"));
+
+    Tab.APP.switchToTab("demo-portal");
+    assertSharedBranding();
 
     Tab.APP.switchToTab("test-ad");
     $(By.id(getResourcesFormId())).find("img", 1).shouldBe(visible, attributeMatching("src", ".*logo.svg.*"));
@@ -62,7 +65,6 @@ class WebTestBranding {
 
   @Test
   void uploadLogoLight() throws IOException {
-    Tab.APP.switchToTab("demo-portal");
     uploadAndAssertImage(2, "blalba", ".jpg", "logo_light.jpg", "logo_light.svg");
   }
 
@@ -148,6 +150,11 @@ class WebTestBranding {
     resetImage(index);
     Navigation.toBranding();
     $(By.id(getResourcesFormId())).find("img", index).shouldBe(visible, attributeMatching("src", ".*" + defaultImg + ".*"));
+  }
+
+  private void assertSharedBranding() {
+    $(By.id(getResourcesFormId())).find("img", 1).shouldBe(visible, image, attributeMatching("src", ".*logo.png.*"));
+    new Table(By.id(getColorTableId())).tableEntry("--ivy-primary-color", 2).shouldHave(text("hsl(64, 70%, 49%)"));
   }
 
   private void uploadImage(int index) {
