@@ -1,6 +1,7 @@
 package ch.ivyteam.enginecockpit.configuration;
 
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
+import static com.codeborne.selenide.CollectionCondition.itemWithText;
 import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.CollectionCondition.textsInAnyOrder;
 import static com.codeborne.selenide.Condition.cssClass;
@@ -35,9 +36,24 @@ public class WebTestVariables {
   void testInitialVariables() {
     var table = variableTable();
     table.firstColumnShouldBe(textsInAnyOrder("boolean", "daytime", "enum", "globVar", "number", "password",
-        "PORTAL_DASHBOARD", "variable"));
+        "PORTAL_DASHBOARD", "searchPassword", "variable"));
     assertVariable("globVar", "data", true);
     assertVariable("variable", "hello", true);
+  }
+
+  @Test
+  void searchDoesNotMatchPasswordValues() {
+    var table = variableTable();
+    for (var search : new String[] { "nimda-123", "imda-123" }) {
+      table.search("searchPassword");
+      table.firstColumnShouldBe(itemWithText("searchPassword"));
+      table.search(search);
+      table.firstColumnShouldBe(size(0));
+    }
+    table.search("searchPassword");
+    table.firstColumnShouldBe(itemWithText("searchPassword"));
+    table.search("hello");
+    table.firstColumnShouldBe(itemWithText("variable"));
   }
 
   @Test

@@ -3,7 +3,6 @@ package ch.ivyteam.enginecockpit.services;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.assertCurrentUrlContains;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
 import static com.codeborne.selenide.CollectionCondition.size;
-import static com.codeborne.selenide.CollectionCondition.textsInAnyOrder;
 import static com.codeborne.selenide.Condition.attribute;
 import static com.codeborne.selenide.Condition.attributeMatching;
 import static com.codeborne.selenide.Condition.exactText;
@@ -158,7 +157,8 @@ class WebTestRestClientDetail {
     Tab.APP.switchToDefault();
     var appTab = "apps:applicationTabView:" + Tab.APP.getSelectedTabIndex() + ":";
     var variableTable = new Table(By.id(appTab + "config:form:configTable"), "span");
-    variableTable.firstColumnShouldBe(textsInAnyOrder("password"));
+    variableTable.searchFilterShould(exactValue("password"));
+    variableTable.row("password").shouldBe(visible);
     variableTable.clickButtonForEntry("password", "editConfigBtn");
     $(By.id(appTab + "config:editConfigurationModal")).shouldBe(visible);
     $(By.id(appTab + "config:editConfigurationForm:editConfigurationKey")).shouldBe(exactText("password"));

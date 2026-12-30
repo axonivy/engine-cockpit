@@ -33,7 +33,7 @@
           <h:outputText value="#{config.key}" title="#{config.key} - #{config.description}" />
         </h:panelGroup>
       </p:column>
-      <p:column headerText="Value" filterBy="#{config.value}">
+      <p:column headerText="Value" filterBy="#{config.password ? null : config.value}">
         <h:outputText class="table-cell-autocut" rendered="#{!config.password}" value="#{config.value}" title="#{config.value}" />
         <h:outputText rendered="#{config.password}" value="******" />
       </p:column>
