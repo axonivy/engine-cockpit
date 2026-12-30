@@ -3,10 +3,11 @@ package ch.ivyteam.enginecockpit.configuration;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.executeJs;
 import static ch.ivyteam.enginecockpit.util.EngineCockpitUtil.login;
 import static com.codeborne.selenide.CollectionCondition.size;
-import static com.codeborne.selenide.Condition.attributeMatching;
+import static com.codeborne.selenide.Condition.attribute;
 import static com.codeborne.selenide.Condition.cssValue;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.exactValue;
+import static com.codeborne.selenide.Condition.image;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.value;
 import static com.codeborne.selenide.Condition.visible;
@@ -18,6 +19,7 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.openqa.selenium.By;
 
 import com.axonivy.ivy.webtest.IvyWebTest;
@@ -30,6 +32,9 @@ import ch.ivyteam.enginecockpit.util.Table;
 @IvyWebTest
 class WebTestBranding {
 
+  @TempDir
+  Path uploadDir;
+
   @BeforeEach
   void beforeEach() {
     login();
@@ -39,14 +44,14 @@ class WebTestBranding {
 
   @Test
   void appSwitch() {
-    $(By.id(getResourcesFormId())).find("img", 1).shouldBe(visible, attributeMatching("src", ".*logo.png.*"));
+    assertImage(1, "logo.png");
     openCustomCssDialog();
     $(By.id("editCustomCssForm:editCustomCssValue")).shouldHave(value(":root {"));
     $(By.id("editCustomCssForm:cancelCustomCss")).shouldBe(visible).click();
     new Table(By.id(getColorTableId())).tableEntry("--ivy-primary-color", 2).shouldHave(text("hsl(64, 70%, 49%)"));
 
     Tab.APP.switchToTab("test-ad");
-    $(By.id(getResourcesFormId())).find("img", 1).shouldBe(visible, attributeMatching("src", ".*logo.svg.*"));
+    assertImage(1, "logo.svg");
     openCustomCssDialog();
     $(By.id("editCustomCssForm:editCustomCssValue")).shouldBe(exactValue(""));
     new Table(By.id(getColorTableId())).tableEntry("--ivy-primary-color", 2).shouldHave(text("hsl(195, 100%, 29%)"));
@@ -55,21 +60,21 @@ class WebTestBranding {
   @Test
   void uploadInvalidLogo() throws IOException {
     uploadImage(0);
-    Path createTempFile = Files.createTempFile("logo", ".txt");
+    Path createTempFile = Files.createFile(uploadDir.resolve("logo.txt"));
     $(By.id("fileUploadForm:brandingUpload_input")).sendKeys(createTempFile.toString());
     $(By.id("msgs_container")).shouldHave(text("Not supported file extension"));
   }
 
   @Test
-  void uploadLogoLight() throws IOException {
+  void uploadLogoLight() {
     Tab.APP.switchToTab("demo-portal");
-    uploadAndAssertImage(2, "blalba", ".jpg", "logo_light.jpg", "logo_light.svg");
+    uploadAndAssertImage(2, "upload-logo.png", "logo_light.png", "logo_light.svg");
   }
 
   @Test
-  void uploadFavicon() throws IOException {
+  void uploadFavicon() {
     Tab.APP.switchToTab("test-ad");
-    uploadAndAssertImage(0, "icon", ".webp", "favicon.webp", "favicon.png");
+    uploadAndAssertImage(0, "upload-icon.svg", "favicon.svg", "favicon.png");
   }
 
   @Test
@@ -136,18 +141,24 @@ class WebTestBranding {
     $(By.id("cssColorPickerForm:cssColorPickerInput")).shouldBe(exactValue("hsl(30,50.7%,26.3%)"));
   }
 
-  private void uploadAndAssertImage(int index, String tempFileName, String tempFileExt, String expectedImg, String defaultImg) throws IOException {
+  private void uploadAndAssertImage(int index, String fixture, String expectedImg, String defaultImg) {
     uploadImage(index);
-    Path createTempFile = Files.createTempFile(tempFileName, tempFileExt);
-    $(By.id("fileUploadForm:brandingUpload_input")).sendKeys(createTempFile.toString());
+    $(By.id("fileUploadForm:brandingUpload_input")).uploadFromClasspath("branding/" + fixture);
     $(By.id("msgs_container")).shouldHave(text("Successfully uploaded " + expectedImg));
     $(By.id("fileUploadForm:closeDialogBtn")).shouldBe(visible).click();
 
     Navigation.toBranding();
-    $(By.id(getResourcesFormId())).find("img", index).shouldBe(visible, attributeMatching("src", ".*" + expectedImg + ".*"));
-    resetImage(index);
+    try {
+      assertImage(index, expectedImg);
+    } finally {
+      resetImage(index);
+    }
     Navigation.toBranding();
-    $(By.id(getResourcesFormId())).find("img", index).shouldBe(visible, attributeMatching("src", ".*" + defaultImg + ".*"));
+    assertImage(index, defaultImg);
+  }
+
+  private void assertImage(int index, String name) {
+    $(By.id(getResourcesFormId())).find("img", index).shouldBe(visible, image, attribute("alt", name));
   }
 
   private void uploadImage(int index) {
