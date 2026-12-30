@@ -14,7 +14,7 @@
         </h:panelGroup>
       </div>
       <div class="col-12 md:col-5 lg:col-3 align-self-center">
-        <p:graphicImage url="#{res.url}" alt="#{res.name}" styleClass="branding-img #{res.label}" />
+        <p:graphicImage value="#{res.image}" stream="false" alt="#{res.name}" styleClass="branding-img #{res.label}" />
       </div>
       <div class="col-12 md:col-4 lg:col-2 align-self-center">
         <p:splitButton id="uploadBtn" value="Upload" title="Upload #{res.label}" icon="si si-upload-bottom" styleClass="branding-btn"

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -86,12 +86,20 @@ public class BrandingBean implements AllResourcesDownload {
   }
 
   public void reloadResources() {
-    brandingIO = new BrandingIO(managerBean.getSelectedIApplication());
-    resources = brandingIO.findResources(List.copyOf(RESOURCE_NAMES.keySet())).entrySet().stream()
-        .map(this::toBrandingResource)
+    var app = managerBean.getSelectedIApplication();
+    brandingIO = new BrandingIO(app);
+    var local = new BrandingResolver(app);
+    resources = RESOURCE_NAMES.keySet().stream()
+        .map(label -> findImage(local, label))
+        .flatMap(Optional::stream)
         .sorted(Comparator.comparing(BrandingResource::getLabel))
         .collect(Collectors.toList());
     reloadCustomCssContent();
+  }
+
+  private static Optional<BrandingResource> findImage(BrandingResolver resolver, String label) {
+    return resolver.findResource(label)
+        .map(path -> new BrandingResource(label, path.getFileName().toString(), path, RESOURCE_NAMES.get(label)));
   }
 
   private void reloadCustomCssContent() {
@@ -182,11 +190,6 @@ public class BrandingBean implements AllResourcesDownload {
     }
     FacesContext.getCurrentInstance().addMessage(null, message);
     reloadResources();
-  }
-
-  private BrandingResource toBrandingResource(Entry<String, String> entry) {
-    var label = FilenameUtils.getBaseName(entry.getKey());
-    return new BrandingResource(label, entry.getKey(), entry.getValue(), RESOURCE_NAMES.get(label));
   }
 
   public String getFilter() {
